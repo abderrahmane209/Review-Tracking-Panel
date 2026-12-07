@@ -1,1 +1,2608 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تتبع المراجعة والجدول الأسبوعي</title>
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --bg-pattern: none;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --good: #16a34a;
+      --bad: #dc2626;
+      --warn: #d97706;
+      --grid: rgba(100, 116, 139, .18);
+      --shadow: 0 4px 14px rgba(15, 23, 42, .05);
+      --radius: 16px;
+      --font-scale: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --good: #4ade80;
+      --bad: #f87171;
+      --warn: #fbbf24;
+      --grid: rgba(148, 163, 184, .18);
+      --shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    }
+
+    [data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --card: #fbf6ea;
+      --text: #3b3126;
+      --muted: #786855;
+      --border: #e0d3b8;
+      --primary: #b45309;
+      --primary-soft: rgba(180, 83, 9, 0.12);
+      --good: #15803d;
+      --bad: #b91c1c;
+      --warn: #c2410c;
+      --grid: rgba(120, 104, 85, .18);
+      --shadow: 0 4px 14px rgba(59, 49, 38, .06);
+    }
+
+    [data-bg-style="dots"] {
+      background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+    }
+
+    [data-bg-style="soft"] {
+      background-image: linear-gradient(135deg, var(--bg) 0%, var(--primary-soft) 100%);
+      background-attachment: fixed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    html {
+      font-size: var(--font-scale);
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 14px;
+      padding-bottom: 95px;
+      transition: background-color .25s, color .25s;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.01em
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: .82rem
+    }
+
+    .header-side {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .countdown {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      min-width: 105px;
+    }
+
+    .countdown b {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--primary);
+      line-height: 1.15
+    }
+
+    .countdown span {
+      font-size: .7rem;
+      color: var(--muted);
+      display: block
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      font-weight: 700;
+      font-size: .88rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--primary-soft)
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    @media(min-width:720px) {
+      .cards {
+        grid-template-columns: repeat(4, 1fr)
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card .lbl {
+      font-size: .76rem;
+      color: var(--muted)
+    }
+
+    .card .val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 2px
+    }
+
+    .trend-up {
+      color: var(--good);
+      font-size: .72rem;
+      font-weight: 700
+    }
+
+    .trend-down {
+      color: var(--bad);
+      font-size: .72rem;
+      font-weight: 700
+    }
+
+    .trend-same {
+      color: var(--muted);
+      font-size: .72rem
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .section h2 {
+      font-size: 1.05rem;
+      font-weight: 800
+    }
+
+    /* ====== ملخص التوازن ====== */
+    .balance-summary {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+
+    .balance-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .balance-summary-label {
+      font-weight: 700;
+      font-size: .9rem;
+    }
+
+    .balance-summary-val {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .balance-summary-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: visible;
+      position: relative;
+    }
+
+    .progress-bar.big {
+      height: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width .3s;
+    }
+
+    .progress-fill.done {
+      background: var(--good)
+    }
+
+    .progress-fill.behind {
+      background: var(--bad)
+    }
+
+    .pace-marker {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--text);
+      opacity: .45;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .goal-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--bg);
+      position: relative;
+      transition: border-color .2s;
+    }
+
+    .goal-item.goal-behind {
+      border-color: var(--bad);
+    }
+
+    .goal-item.goal-done {
+      border-color: var(--good);
+    }
+
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .goal-name {
+      font-weight: 700;
+    }
+
+    .goal-vals {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: .8rem;
+    }
+
+    .goal-status {
+      font-size: .68rem;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .goal-behind .goal-status {
+      color: var(--bad);
+      font-weight: 700;
+    }
+
+    .goal-done .goal-status {
+      color: var(--good);
+      font-weight: 700;
+    }
+
+    .alert-box {
+      background: var(--primary-soft);
+      border-inline-start: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: .84rem;
+      margin-bottom: 12px;
+    }
+
+    /* ====== الجدول ====== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px
+    }
+
+    .sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: .8rem
+    }
+
+    .sched-table th,
+    .sched-table td {
+      border: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .sched-table th {
+      background: var(--bg);
+      font-weight: 800;
+      color: var(--primary)
+    }
+
+    .sched-table th.today-col {
+      background: var(--primary);
+      color: #fff
+    }
+
+    .slot-time {
+      font-weight: 700;
+      background: var(--bg);
+      white-space: nowrap;
+      font-size: .75rem;
+      color: var(--muted)
+    }
+
+    .cell-subj {
+      font-weight: 800;
+      display: block;
+      font-size: .84rem
+    }
+
+    .cell-task {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: .7rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .cell-free {
+      color: var(--muted);
+      font-style: italic;
+      font-size: .78rem
+    }
+
+    .cell-nat {
+      background: rgba(22, 163, 74, 0.14);
+      color: var(--good)
+    }
+
+    .cell-exo {
+      background: rgba(217, 119, 6, 0.14);
+      color: var(--warn)
+    }
+
+    /* ====== النموذج ====== */
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: .8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary)
+    }
+
+    .date-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px
+    }
+
+    input[type=date],
+    select,
+    input[type=text] {
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .subject-row .name {
+      flex: 1 1 130px;
+      font-weight: 700;
+      font-size: .9rem
+    }
+
+    .subject-row input[type=number] {
+      width: 72px;
+      padding: 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .unit {
+      color: var(--muted);
+      font-size: .75rem
+    }
+
+    .quick {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 44px;
+    }
+
+    .quick:active {
+      transform: scale(.96)
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1;
+    }
+
+    .icon-btn:hover {
+      color: var(--primary);
+      border-color: var(--primary)
+    }
+
+    .icon-btn.danger:hover {
+      color: var(--bad);
+      border-color: var(--bad)
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0 14px;
+      font-weight: 800;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scale {
+      display: flex;
+      gap: 6px;
+      margin: 6px 0 2px
+    }
+
+    .scale button {
+      flex: 1;
+      min-width: 42px;
+      padding: 10px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .scale button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary)
+    }
+
+    .field {
+      margin-bottom: 14px
+    }
+
+    .field label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 700;
+      margin-bottom: 5px
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 64px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      resize: vertical;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--primary-soft);
+    }
+
+    .primary-btn:active {
+      opacity: .88
+    }
+
+    .ghost-btn {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: .82rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary)
+    }
+
+    .ghost-btn.danger {
+      color: var(--bad)
+    }
+
+    .ghost-btn.danger:hover {
+      border-color: var(--bad)
+    }
+
+    /* ====== الرسوم ====== */
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px
+    }
+
+    @media(min-width:900px) {
+      .charts {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    .charts .section {
+      margin-bottom: 0
+    }
+
+    .chart-box {
+      position: relative;
+      height: 245px;
+      width: 100%
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+      font-size: .76rem
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block
+    }
+
+    .chart-tip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--text);
+      color: var(--bg);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: .76rem;
+      font-weight: 700;
+      z-index: 120;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+      white-space: pre-line;
+      max-width: 220px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+      padding: 28px 8px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* ====== السجل الاحترافي ====== */
+    .history-week {
+      margin-bottom: 16px;
+    }
+
+    .history-week-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: .8rem;
+      font-weight: 700;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hw-range {
+      color: var(--muted);
+    }
+
+    .hw-total {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .history-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 6px;
+      align-items: flex-start;
+    }
+
+    .history-date {
+      text-align: center;
+      min-width: 52px;
+      padding: 4px 2px;
+      background: var(--bg);
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .history-date .day-name {
+      font-size: .68rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .history-date .day-num {
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .history-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .h-total {
+      font-weight: 800;
+      font-size: .95rem;
+      color: var(--primary);
+    }
+
+    .badge-focus,
+    .badge-energy {
+      font-size: .68rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .badge-focus {
+      background: rgba(22, 163, 74, .14);
+      color: var(--good);
+    }
+
+    .badge-energy {
+      background: rgba(217, 119, 6, .14);
+      color: var(--warn);
+    }
+
+    .history-subjects {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .subj-chip {
+      font-size: .68rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-note {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-style: italic;
+      overflow-wrap: anywhere;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 4px;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .history-more {
+      text-align: center;
+      font-size: .78rem;
+      color: var(--muted);
+      padding: 8px;
+    }
+
+    /* ====== الإعدادات ====== */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px
+    }
+
+    @media(min-width:760px) {
+      .settings-grid {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px
+    }
+
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: var(--text);
+      transform: scale(1.1)
+    }
+
+    .plan-editor-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .82rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .privacy {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .78rem
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: .74rem;
+      margin-top: 20px
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: .85rem;
+      font-weight: 700;
+      transition: transform .3s;
+      z-index: 99;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header>
+      <div>
+        <h1 data-i18n="appTitle"></h1>
+        <div class="sub" data-i18n="tagline"></div>
+      </div>
+      <div class="header-side">
+        <button class="ghost-btn" id="quickThemeBtn" type="button" title="تغيير المظهر">🌓</button>
+        <button class="ghost-btn" id="langBtn" type="button"></button>
+        <div class="countdown">
+          <b id="countdownDays">—</b>
+          <span id="countdownLbl"></span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="tab-track" data-i18n="tabTrack"></button>
+      <button class="nav-tab" data-tab="tab-plan" data-i18n="tabPlan"></button>
+      <button class="nav-tab" data-tab="tab-stats" data-i18n="tabStats"></button>
+      <button class="nav-tab" data-tab="tab-settings" data-i18n="tabSettings"></button>
+    </nav>
+
+    <div class="cards">
+      <div class="card">
+        <div class="lbl" data-i18n="lblToday"></div>
+        <div class="val" id="statToday">0</div>
+      </div>
+      <div class="card">
+        <div class="lbl" data-i18n="lblWeek"></div>
+        <div class="val" id="statWeek">0</div>
+      </div>
+      <div class="card">
+        <div class="lbl" data-i18n="lblFocus"></div>
+        <div class="val" id="statFocus">—</div>
+      </div>
+      <div class="card">
+        <div class="lbl" data-i18n="lblCompare"></div>
+        <div class="val" id="statCompare">—</div>
+        <div id="statTrend"></div>
+      </div>
+    </div>
+
+    <!-- ================= التبويب 1: التسجيل اليومي ================= -->
+    <div id="tab-track" class="tab-panel">
+      <div class="section">
+        <div class="section-head">
+          <h2 data-i18n="balanceTitle"></h2>
+          <span class="sub" data-i18n="balanceSub"></span>
+        </div>
+        <div id="balanceSummary" class="balance-summary"></div>
+        <div id="balanceAlert" class="alert-box" hidden></div>
+        <div class="goals-grid" id="weeklyGoalsGrid"></div>
+      </div>
+
+      <div class="section" id="formSection">
+        <div class="section-head">
+          <h2 data-i18n="logTitle"></h2>
+          <button class="ghost-btn" id="autoFillPlanBtn" type="button" data-i18n="autoFillBtn"></button>
+        </div>
+        <div class="date-row">
+          <label for="dateInput" class="sub" data-i18n="dateLbl"></label>
+          <input type="date" id="dateInput">
+          <button class="ghost-btn" id="todayBtn" type="button" data-i18n="backToday" hidden></button>
+          <span class="badge" id="editBadge" hidden></span>
+        </div>
+        <div id="subjectInputs"></div>
+        <div class="total-line">
+          <button class="ghost-btn" id="addSubjectBtn" type="button" data-i18n="addSubject"></button>
+          <span><span data-i18n="dayTotal"></span> <span id="dayTotal">0</span></span>
+        </div>
+
+        <div class="field">
+          <label data-i18n="focusLbl"></label>
+          <div class="scale" id="focusScale" role="group"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="energyLbl"></label>
+          <div class="scale" id="energyScale" role="group"></div>
+          <div class="sub" data-i18n="scaleHint" style="margin-top:4px"></div>
+        </div>
+        <div class="field">
+          <label for="noteInput" data-i18n="noteLbl"></label>
+          <textarea id="noteInput" maxlength="500" data-i18n-ph="notePh"></textarea>
+        </div>
+        <button class="primary-btn" id="saveBtn" type="button" data-i18n="saveDay"></button>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="histTitle" style="margin-bottom:10px"></h2>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- ================= التبويب 2: البرنامج الأسبوعي ================= -->
+    <div id="tab-plan" class="tab-panel" hidden>
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="planTitle"></h2>
+            <div class="sub" data-i18n="planMethodNote"></div>
+          </div>
+          <button class="ghost-btn" id="goEditPlanBtn" type="button" data-i18n="editPlanShortcut"></button>
+        </div>
+        <div class="table-wrap" id="weeklyScheduleWrap"></div>
+      </div>
+    </div>
+
+    <!-- ================= التبويب 3: الرسوم البيانية ================= -->
+    <div id="tab-stats" class="tab-panel" hidden>
+      <div class="filters" id="periodFilter">
+        <button class="chip active" type="button" data-days="7" data-i18n="p7"></button>
+        <button class="chip" type="button" data-days="30" data-i18n="p30"></button>
+        <button class="chip" type="button" data-days="0" data-i18n="pAll"></button>
+      </div>
+
+      <div class="charts">
+        <div class="section">
+          <h2 data-i18n="ch1" style="margin-bottom:8px"></h2>
+          <div class="chart-box"><canvas id="lineChart"></canvas></div>
+          <div class="empty" id="emptyLine" hidden></div>
+        </div>
+
+        <div class="section">
+          <h2 data-i18n="ch2" style="margin-bottom:8px"></h2>
+          <div class="filters" id="distFilter">
+            <button class="chip active" type="button" data-dist="week" data-i18n="distWeek"></button>
+            <button class="chip" type="button" data-dist="month" data-i18n="distMonth"></button>
+          </div>
+          <div class="chart-box"><canvas id="barChart"></canvas></div>
+          <div class="chart-legend" id="barLegend"></div>
+          <div class="empty" id="emptyBar" hidden></div>
+        </div>
+
+        <div class="section">
+          <h2 data-i18n="ch3" style="margin-bottom:8px"></h2>
+          <div class="chart-box"><canvas id="dualChart"></canvas></div>
+          <div class="chart-legend" id="dualLegend"></div>
+          <div class="empty" id="emptyDual" hidden></div>
+        </div>
+
+        <div class="section">
+          <h2 data-i18n="ch4" style="margin-bottom:8px"></h2>
+          <div class="chart-box"><canvas id="scatterChart"></canvas></div>
+          <div class="empty" id="emptyScatter" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= التبويب 4: الإعدادات ================= -->
+    <div id="tab-settings" class="tab-panel" hidden>
+      <div class="settings-grid">
+        <div class="section">
+          <h2 data-i18n="appearanceTitle" style="margin-bottom:12px"></h2>
+          <div class="field">
+            <label data-i18n="themeLbl"></label>
+            <div class="filters" id="themeSelector">
+              <button class="chip" type="button" data-val="light" data-i18n="themeLight"></button>
+              <button class="chip" type="button" data-val="sepia" data-i18n="themeSepia"></button>
+              <button class="chip" type="button" data-val="dark" data-i18n="themeDark"></button>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="bgStyleLbl"></label>
+            <div class="filters" id="bgStyleSelector">
+              <button class="chip" type="button" data-val="solid" data-i18n="bgSolid"></button>
+              <button class="chip" type="button" data-val="dots" data-i18n="bgDots"></button>
+              <button class="chip" type="button" data-val="soft" data-i18n="bgSoft"></button>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="accentLbl"></label>
+            <div class="color-swatches" id="accentSwatches"></div>
+          </div>
+          <div class="field">
+            <label data-i18n="fontSizeLbl"></label>
+            <div class="filters" id="fontSizeSelector">
+              <button class="chip" type="button" data-val="15" data-i18n="sizeSmall"></button>
+              <button class="chip" type="button" data-val="16" data-i18n="sizeMed"></button>
+              <button class="chip" type="button" data-val="18" data-i18n="sizeLarge"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 data-i18n="settings" style="margin-bottom:12px"></h2>
+          <div class="field">
+            <label for="examDateInput" data-i18n="examDate"></label>
+            <input type="date" id="examDateInput">
+          </div>
+          <div class="field">
+            <label data-i18n="weeklyGoalsEditLbl"></label>
+            <div id="goalsEditor"></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="ghost-btn" id="exportBtn" type="button" data-i18n="exportBtn"></button>
+            <button class="ghost-btn" id="importBtn" type="button" data-i18n="importBtn"></button>
+            <button class="ghost-btn danger" id="resetBtn" type="button" data-i18n="resetBtn"></button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          </div>
+          <p class="privacy" data-i18n="privacy"></p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="planEditorTitle"></h2>
+            <div class="sub" data-i18n="planEditorSub"></div>
+          </div>
+          <div class="row">
+            <select id="editDaySelect"></select>
+            <button class="ghost-btn" id="resetPlanBtn" type="button" data-i18n="resetPlanBtn"></button>
+          </div>
+        </div>
+        <div id="planEditorContainer"></div>
+      </div>
+    </div>
+
+    <footer data-i18n="footer"></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="chart-tip" id="chartTip" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= الترجمة ================= */
+      var I18N = {
+        ar: {
+          pageTitle: 'لوحة تتبع المراجعة والبرنامج الأسبوعي', appTitle: 'لوحة تتبع المراجعة', tagline: 'تطبيق خام يعمل بدون إنترنت • تركيز على التمارين والوطنيات',
+          countdownLbl: 'يوم قبل الامتحان', countdownUnset: 'حدّد تاريخ الامتحان في الإعدادات',
+          tabTrack: 'التسجيل اليومي', tabPlan: 'البرنامج الأسبوعي', tabStats: 'الإحصائيات والرسوم', tabSettings: 'الإعدادات والمظهر',
+          lblToday: 'مراجعة اليوم', lblWeek: 'هذا الأسبوع', lblFocus: 'متوسط التركيز', lblCompare: 'مقارنة بالأسبوع الماضي',
+          trendUp: 'ارتفاع بـ {x}', trendDown: 'انخفاض بـ {x}', trendSame: 'بدون تغيير',
+          vsLastWeek: 'الأسبوع الماضي: {x}',
+          balanceTitle: 'توازن المواد الأسبوعي (منع إهمال أي مادة)',
+          balanceSub: 'الأهداف الافتراضية: 12س رياضيات • 10س فيزياء • 10س علوم • 6س إنجليزية • 4س فلسفة',
+          balanceTotal: 'مجموع هذا الأسبوع',
+          balanceDayOf: 'اليوم {d} من 7',
+          balancePace: 'الوتيرة',
+          balanceDone: '✓ تم بلوغ الهدف',
+          balanceOnTrack: 'في المسار الصحيح',
+          balanceBehind: 'متأخر عن الوتيرة',
+          balanceExpected: 'المتوقع: {x}',
+          balanceEarlyWeek: 'بداية الأسبوع — التقييم يبدأ من منتصف الأسبوع.',
+          neglectAlert: 'تنبيه التوازن: مادة "{s}" متأخرة هذا الأسبوع ({cur} من أصل {goal}). يُنصح بالعمل على تمارينها اليوم!',
+          allBalanced: 'ممتاز! توزيعك متوازن بين جميع المواد هذا الأسبوع.',
+          logTitle: 'تسجيل حصص اليوم', autoFillBtn: 'تعبئة حصص اليوم من الجدول', autoFilled: 'تمت تعبئة حصص اليوم المبرمجة!',
+          noPlanToday: 'لا توجد حصص دراسية مبرمجة في هذا اليوم (يوم راحة).',
+          dateLbl: 'التاريخ', backToday: 'العودة إلى اليوم', editingDay: 'تعديل يوم {d}',
+          addSubject: 'إضافة مادة', dayTotal: 'مجموع اليوم:', minUnit: 'دقيقة', hU: 'س', minShort: 'د',
+          rename: 'تغيير الاسم', removeSubject: 'حذف المادة',
+          focusLbl: 'مستوى التركيز', energyLbl: 'مستوى الطاقة', scaleHint: 'من 1 (ضعيف) إلى 5 (ممتاز). اضغط مرة أخرى للإلغاء.',
+          noteLbl: 'ملاحظة اليوم (اختياري)', notePh: 'كم تمريناً أو امتحاناً وطنياً أنجزت اليوم؟',
+          saveDay: 'حفظ اليوم', saved: 'تم حفظ اليوم بنجاح',
+          planTitle: 'البرنامج الأسبوعي المعتمد (التمارين والامتحانات الوطنية)',
+          planMethodNote: 'منهجية العمل: عدم إضاعة الوقت في قراءة الدرس فقط، والتركيز على السلاسل (4 تمارين على الأقل) والامتحانات الوطنية.',
+          editPlanShortcut: 'تعديل البرنامج من الإعدادات',
+          p7: 'هذا الأسبوع', p30: 'آخر 30 يوماً', pAll: 'كل المدة',
+          ch1: 'ساعات المراجعة يومياً', ch2: 'توزيع الساعات على المواد', distWeek: 'هذا الأسبوع', distMonth: 'آخر 4 أسابيع',
+          ch3: 'التركيز والطاقة', ch4: 'ساعات المراجعة مقابل التركيز',
+          hoursAxis: 'الساعات', focus: 'التركيز', energy: 'الطاقة', focusShort: 'تركيز', energyShort: 'طاقة',
+          emptyChart: 'لا توجد بيانات في هذه الفترة. سجّل يومك لتظهر الرسوم.',
+          emptyScatter: 'سجّل التركيز في يومين على الأقل لتظهر العلاقة.',
+          histTitle: 'سجل الأيام الأخيرة', noHistory: 'لا توجد أيام مسجلة بعد.', edit: 'تعديل', del: 'حذف',
+          histWeekHeader: 'أسبوع {start} — {end}',
+          histMore: '... و {n} يوماً أقدم',
+          appearanceTitle: 'تخصيص المظهر والراحة البصرية',
+          themeLbl: 'وضع الإضاءة', themeLight: 'نهاري', themeSepia: 'مريح للعين (ورقي دافئ)', themeDark: 'ليلي',
+          bgStyleLbl: 'نمط الخلفية', bgSolid: 'سادة هادئة', bgDots: 'نقاط خفيفة', bgSoft: 'تدرج ناعم',
+          accentLbl: 'اللون الأساسي للواجهة', fontSizeLbl: 'حجم الخط', sizeSmall: 'صغير', sizeMed: 'متوسط', sizeLarge: 'كبير',
+          settings: 'الامتحان والنسخ الاحتياطي', examDate: 'تاريخ الامتحان الوطني',
+          weeklyGoalsEditLbl: 'الهدف الأسبوعي لكل مادة (بالساعات)',
+          planEditorTitle: 'تعديل الخطة الأسبوعية', planEditorSub: 'اختر اليوم وعدّل المادة أو نوع التمارين لكل حصة زمنية',
+          resetPlanBtn: 'استعادة الجدول الافتراضي', planResetDone: 'تمت استعادة الجدول الافتراضي',
+          exportBtn: 'تصدير نسخة احتياطية', importBtn: 'استيراد نسخة', resetBtn: 'مسح كل البيانات',
+          exported: 'تم تصدير النسخة الاحتياطية', imported: 'تم الاستيراد بنجاح', importFail: 'ملف غير صالح.',
+          importConfirm: 'سيستبدل الاستيراد كل بياناتك الحالية. متابعة؟',
+          resetConfirm: 'سيتم حذف كل بياناتك نهائياً. هل أنت متأكد؟', resetDone: 'تم مسح البيانات',
+          newSubjectPrompt: 'اسم المادة الجديدة:', renamePrompt: 'الاسم الجديد للمادة:',
+          subjectExists: 'هذه المادة موجودة بالفعل', subjectLimit: 'الحد الأقصى {n} مادة', keepOne: 'يجب أن تبقى مادة واحدة على الأقل',
+          removeSubjectConfirm: 'حذف مادة "{s}"؟', delDayConfirm: 'حذف يوم {d}؟',
+          privacy: 'تطبيق خام 100% يعمل محلياً بدون أي خوادم أو مكتبات خارجية.',
+          footer: 'لوحة تتبع المراجعة • تعمل بدون إنترنت',
+          subj_math: 'الرياضيات', subj_pc: 'الفيزياء والكيمياء', subj_svt: 'علوم الحياة والأرض',
+          subj_philo: 'الفلسفة', subj_en: 'الإنجليزية', subj_free: 'وقت حر / راحة',
+          task_cours_exo: 'ملخص سريع + تمارين', task_serie: 'سلسلة تمارين (4 على الأقل)',
+          task_nat: 'امتحان وطني (National)', task_resume_exo: 'ملخص + تمارين', task_free: 'استراحة واسترجاع الطاقة'
+        },
+        fr: {
+          pageTitle: 'Suivi de révision & Planning', appTitle: 'Suivi de révision', tagline: '100% Hors-ligne • Priorité aux exercices et examens nationaux',
+          countdownLbl: 'jours avant l\u2019examen', countdownUnset: 'Définis la date de l\u2019examen dans les réglages',
+          tabTrack: 'Saisie du jour', tabPlan: 'Planning Hebdo', tabStats: 'Graphiques', tabSettings: 'Réglages & Thème',
+          lblToday: 'Aujourd\u2019hui', lblWeek: 'Cette semaine', lblFocus: 'Concentration moy.', lblCompare: 'Vs semaine dernière',
+          trendUp: '+{x}', trendDown: '\u2212{x}', trendSame: 'Stable',
+          vsLastWeek: 'Semaine dernière : {x}',
+          balanceTitle: 'Équilibre hebdomadaire des matières',
+          balanceSub: 'Objectifs : 12h Maths • 10h Physique • 10h SVT • 6h Anglais • 4h Philo',
+          balanceTotal: 'Total cette semaine',
+          balanceDayOf: 'Jour {d} / 7',
+          balancePace: 'Rythme',
+          balanceDone: '✓ Objectif atteint',
+          balanceOnTrack: 'Dans les temps',
+          balanceBehind: 'En retard',
+          balanceExpected: 'Attendu : {x}',
+          balanceEarlyWeek: 'Début de semaine — évaluation à partir de mercredi.',
+          neglectAlert: 'Alerte équilibre : « {s} » est en retard cette semaine ({cur} / {goal}). Fais une série d\u2019exercices aujourd\u2019hui !',
+          allBalanced: 'Excellent ! Tes révisions sont bien équilibrées entre toutes les matières.',
+          logTitle: 'Saisie de la journée', autoFillBtn: 'Remplir selon le planning du jour', autoFilled: 'Séances du planning ajoutées !',
+          noPlanToday: 'Aucune séance prévue aujourd\u2019hui (Free Time).',
+          dateLbl: 'Date', backToday: 'Aujourd\u2019hui', editingDay: 'Modification du {d}',
+          addSubject: 'Ajouter une matière', dayTotal: 'Total du jour :', minUnit: 'min', hU: 'h', minShort: ' min',
+          rename: 'Renommer', removeSubject: 'Supprimer',
+          focusLbl: 'Concentration', energyLbl: 'Énergie', scaleHint: 'De 1 (faible) à 5 (excellent). Cliquer à nouveau pour effacer.',
+          noteLbl: 'Note courte (facultatif)', notePh: 'Combien d\u2019exercices ou d\u2019examens nationaux résolus ?',
+          saveDay: 'Enregistrer la journée', saved: 'Journée enregistrée',
+          planTitle: 'Planning Hebdomadaire (Exercices & Nationaux)',
+          planMethodNote: 'Méthode : Ne pas perdre de temps sur le cours pur. Priorité aux séries (min. 4 exercices) et examens nationaux.',
+          editPlanShortcut: 'Modifier le planning',
+          p7: 'Cette semaine', p30: '30 jours', pAll: 'Tout',
+          ch1: 'Heures par jour', ch2: 'Répartition par matière', distWeek: 'Cette semaine', distMonth: '4 dernières semaines',
+          ch3: 'Concentration et énergie', ch4: 'Heures vs Concentration',
+          hoursAxis: 'Heures', focus: 'Concentration', energy: 'Énergie', focusShort: 'concentration', energyShort: 'énergie',
+          emptyChart: 'Aucune donnée sur cette période.',
+          emptyScatter: 'Note ta concentration sur au moins 2 jours.',
+          histTitle: 'Historique récent', noHistory: 'Aucune journée enregistrée.', edit: 'Modifier', del: 'Supprimer',
+          histWeekHeader: 'Semaine {start} — {end}',
+          histMore: '... et {n} jours plus anciens',
+          appearanceTitle: 'Apparence & Confort visuel',
+          themeLbl: 'Thème', themeLight: 'Clair', themeSepia: 'Confort lecture (Sépia)', themeDark: 'Sombre',
+          bgStyleLbl: 'Arrière-plan', bgSolid: 'Uni doux', bgDots: 'Points subtils', bgSoft: 'Dégradé léger',
+          accentLbl: 'Couleur principale', fontSizeLbl: 'Taille du texte', sizeSmall: 'Petit', sizeMed: 'Moyen', sizeLarge: 'Grand',
+          settings: 'Examen et Sauvegarde', examDate: 'Date de l\u2019examen',
+          weeklyGoalsEditLbl: 'Objectif hebdomadaire par matière (heures)',
+          planEditorTitle: 'Éditeur du planning hebdomadaire', planEditorSub: 'Choisis un jour et modifie la matière ou le type d\u2019exercices',
+          resetPlanBtn: 'Réinitialiser le planning', planResetDone: 'Planning par défaut restauré',
+          exportBtn: 'Exporter JSON', importBtn: 'Importer JSON', resetBtn: 'Tout effacer',
+          exported: 'Sauvegarde exportée', imported: 'Importation réussie', importFail: 'Fichier invalide.',
+          importConfirm: 'Remplacer les données actuelles ?',
+          resetConfirm: 'Supprimer toutes les données ?', resetDone: 'Données effacées',
+          newSubjectPrompt: 'Nouvelle matière :', renamePrompt: 'Nouveau nom :',
+          subjectExists: 'Existe déjà', subjectLimit: 'Max {n} matières', keepOne: 'Garder au moins une matière',
+          removeSubjectConfirm: 'Supprimer « {s} » ?', delDayConfirm: 'Supprimer le {d} ?',
+          privacy: '100% natif et hors-ligne. Aucune bibliothèque externe.',
+          footer: 'Suivi de révision • Fonctionne hors-ligne',
+          subj_math: 'Mathématiques', subj_pc: 'Physique-Chimie', subj_svt: 'SVT',
+          subj_philo: 'Philosophie', subj_en: 'Anglais', subj_free: 'Free Time / Repos',
+          task_cours_exo: 'Cours + Exercices', task_serie: 'Série d\u2019exercices (min 4 ex)',
+          task_nat: 'Examen National', task_resume_exo: 'Résumé + Exercices', task_free: 'Temps libre'
+        }
+      };
+
+      /* ================= الثوابت ================= */
+      var STORAGE_KEY = 'study_tracker_vanilla_v4';
+      var DEFAULT_IDS = ['math', 'pc', 'svt', 'en', 'philo'];
+      var DEFAULT_GOALS = { math: 12, pc: 10, svt: 10, en: 6, philo: 4 };
+      var MAX_SUBJECTS = 12;
+      var MAX_MIN = 1440;
+      var PALETTE = [
+        '#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2',
+        '#ca8a04', '#db2777', '#4f46e5', '#059669', '#b91c1c', '#7c2d12'
+      ];
+      var ACCENTS = ['#2563eb', '#0d9488', '#16a34a', '#7c3aed', '#d97706', '#e11d48'];
+
+      var TIME_SLOTS = [
+        { id: 's1', time: '07:00 - 09:00', mins: 120 },
+        { id: 's2', time: '09:30 - 12:30', mins: 180 },
+        { id: 's3', time: '14:00 - 17:00', mins: 180 },
+        { id: 's4', time: '17:30 - 19:30', mins: 120 },
+        { id: 's5', time: '20:00 - 22:00', mins: 120 }
+      ];
+
+      var WEEK_DAYS = [
+        { idx: 1, ar: 'الاثنين', fr: 'Lundi' },
+        { idx: 2, ar: 'الثلاثاء', fr: 'Mardi' },
+        { idx: 3, ar: 'الأربعاء', fr: 'Mercredi' },
+        { idx: 4, ar: 'الخميس', fr: 'Jeudi' },
+        { idx: 5, ar: 'الجمعة', fr: 'Vendredi' },
+        { idx: 6, ar: 'السبت', fr: 'Samedi' },
+        { idx: 0, ar: 'الأحد', fr: 'Dimanche' }
+      ];
+
+      /* ================= الخطة الافتراضية (مطابقة للأهداف 42س/أسبوع) ================= */
+      function defaultWeeklyPlan() {
+        return {
+          1: [ /* الاثنين */
+            { subj: 'pc', task: 'task_cours_exo' },      // s1 2h
+            { subj: 'math', task: 'task_cours_exo' },    // s2 3h
+            { subj: 'free', task: 'task_free' },         // s3
+            { subj: 'free', task: 'task_free' },         // s4
+            { subj: 'en', task: 'task_resume_exo' }      // s5 2h
+          ],
+          2: [ /* الثلاثاء */
+            { subj: 'free', task: 'task_free' },         // s1
+            { subj: 'svt', task: 'task_cours_exo' },     // s2 3h
+            { subj: 'pc', task: 'task_serie' },          // s3 3h
+            { subj: 'free', task: 'task_free' },         // s4
+            { subj: 'philo', task: 'task_resume_exo' }   // s5 2h
+          ],
+          3: [ /* الأربعاء */
+            { subj: 'svt', task: 'task_serie' },         // s1 2h
+            { subj: 'math', task: 'task_serie' },        // s2 3h
+            { subj: 'free', task: 'task_free' },         // s3
+            { subj: 'free', task: 'task_free' },         // s4
+            { subj: 'en', task: 'task_resume_exo' }      // s5 2h
+          ],
+          4: [ /* الخميس */
+            { subj: 'free', task: 'task_free' },         // s1
+            { subj: 'pc', task: 'task_serie' },          // s2 3h
+            { subj: 'math', task: 'task_nat' },          // s3 3h
+            { subj: 'free', task: 'task_free' },         // s4
+            { subj: 'svt', task: 'task_serie' }          // s5 2h
+          ],
+          5: [ /* الجمعة */
+            { subj: 'free', task: 'task_free' },         // s1
+            { subj: 'svt', task: 'task_nat' },           // s2 3h
+            { subj: 'math', task: 'task_nat' },          // s3 3h
+            { subj: 'free', task: 'task_free' },         // s4
+            { subj: 'philo', task: 'task_resume_exo' }   // s5 2h
+          ],
+          6: [ /* السبت */
+            { subj: 'en', task: 'task_nat' },            // s1 2h
+            { subj: 'free', task: 'task_free' },         // s2
+            { subj: 'free', task: 'task_free' },         // s3
+            { subj: 'pc', task: 'task_nat' },            // s4 2h
+            { subj: 'free', task: 'task_free' }          // s5
+          ],
+          0: [ /* الأحد — راحة */
+            { subj: 'free', task: 'task_free' },
+            { subj: 'free', task: 'task_free' },
+            { subj: 'free', task: 'task_free' },
+            { subj: 'free', task: 'task_free' },
+            { subj: 'free', task: 'task_free' }
+          ]
+        };
+      }
+
+      /* ================= الحالة ================= */
+      var state, selectedDate, currentPeriod = 7, distMode = 'week';
+      var timers = {}, chartHoverData = {};
+
+      function $(id) { return document.getElementById(id); }
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      }
+      function t(k, vars) {
+        var dict = I18N[state ? state.lang : 'ar'] || I18N.ar;
+        var s = dict[k] !== undefined ? dict[k] : (I18N.ar[k] !== undefined ? I18N.ar[k] : k);
+        if (vars) { for (var x in vars) s = s.split('{' + x + '}').join(vars[x]); }
+        return s;
+      }
+
+      /* ================= التخزين والحالة ================= */
+      function freshState() {
+        return {
+          v: 4,
+          lang: 'ar',
+          theme: 'sepia',
+          bgStyle: 'solid',
+          accent: '#2563eb',
+          fontSize: '16',
+          subjects: DEFAULT_IDS.map(function (id) { return { id: id }; }),
+          goals: Object.assign({}, DEFAULT_GOALS),
+          weeklyPlan: defaultWeeklyPlan(),
+          days: {},
+          examDate: null
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('study_tracker_vanilla_v3');
+          if (!raw) return freshState();
+          var p = JSON.parse(raw);
+          var st = freshState();
+          if (p.lang === 'ar' || p.lang === 'fr') st.lang = p.lang;
+          if (['light', 'dark', 'sepia'].indexOf(p.theme) !== -1) st.theme = p.theme;
+          if (['solid', 'dots', 'soft'].indexOf(p.bgStyle) !== -1) st.bgStyle = p.bgStyle;
+          if (p.accent) st.accent = p.accent;
+          if (['15', '16', '18'].indexOf(String(p.fontSize)) !== -1) st.fontSize = String(p.fontSize);
+          if (Array.isArray(p.subjects) && p.subjects.length) st.subjects = p.subjects;
+          if (p.goals && typeof p.goals === 'object') st.goals = Object.assign(st.goals, p.goals);
+          if (p.weeklyPlan && typeof p.weeklyPlan === 'object') st.weeklyPlan = p.weeklyPlan;
+          if (p.days && typeof p.days === 'object') st.days = p.days;
+          if (p.examDate) st.examDate = p.examDate;
+          return st;
+        } catch (e) { return freshState(); }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { }
+      }
+      function debounce(name, fn, ms) { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); }
+
+      /* ================= التواريخ والأرقام ================= */
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function toKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function parseKey(k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+      function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return toKey(d); }
+      function todayKey() { return toKey(new Date()); }
+      function daysBetween(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 864e5); }
+      function isKey(k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k); }
+
+      /* ——— دوال الأسبوع (الاثنين → الأحد) ——— */
+      function getWeekStart(dateKey, offsetWeeks) {
+        var d = parseKey(dateKey);
+        var dow = d.getDay(); // 0=الأحد, 1=الاثنين, ..., 6=السبت
+        var diff = (dow + 6) % 7; // الاثنين=0, الثلاثاء=1, ..., الأحد=6
+        d.setDate(d.getDate() - diff + (offsetWeeks || 0) * 7);
+        return toKey(d);
+      }
+
+      function getWeekDates(dateKey, offsetWeeks) {
+        var start = getWeekStart(dateKey, offsetWeeks);
+        var dates = [];
+        for (var i = 0; i < 7; i++) dates.push(addDays(start, i));
+        return dates;
+      }
+
+      function currentWeekDates() { return getWeekDates(todayKey(), 0); }
+      function prevWeekDates() { return getWeekDates(todayKey(), -1); }
+
+      function lastDates(n) {
+        var out = [], tk = todayKey();
+        for (var i = n - 1; i >= 0; i--) out.push(addDays(tk, -i));
+        return out;
+      }
+
+      function periodDates() {
+        if (currentPeriod === 7) return currentWeekDates();
+        if (currentPeriod === 30) return lastDates(30);
+        var keys = Object.keys(state.days).sort();
+        if (!keys.length) return currentWeekDates();
+        var n = Math.min(Math.max(daysBetween(keys[0], todayKey()) + 1, 7), 180);
+        return lastDates(n);
+      }
+
+      function fmtShort(k) { var p = k.split('-'); return p[2] + '/' + p[1]; }
+      function fmtLong(k) {
+        try {
+          return parseKey(k).toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'ar-MA-u-nu-latn',
+            { weekday: 'long', day: 'numeric', month: 'long' });
+        } catch (e) { return k; }
+      }
+      function round2(n) { return Math.round(n * 100) / 100; }
+      function fmtDur(min) {
+        min = Math.round(min || 0);
+        if (min < 60) return min + (state.lang === 'fr' ? ' min' : t('minShort'));
+        var h = Math.floor(min / 60), r = min % 60;
+        return h + t('hU') + (r ? pad(r) : '');
+      }
+      function dayMin(d) {
+        if (!d || !d.m) return 0;
+        var s = 0; for (var id in d.m) s += d.m[id] || 0; return s;
+      }
+      function getDay(k) { return state.days[k] || null; }
+      function ensureDay(k) { if (!state.days[k]) state.days[k] = { m: {}, focus: null, energy: null, note: '' }; return state.days[k]; }
+      function pruneDay(k) {
+        var d = state.days[k];
+        if (d && !Object.keys(d.m).length && !d.focus && !d.energy && !d.note) delete state.days[k];
+      }
+      function subjName(s) {
+        if (typeof s === 'string') {
+          if (s === 'free') return t('subj_free');
+          var found = state.subjects.find(function (x) { return x.id === s; });
+          return found ? (found.name || t('subj_' + found.id)) : t('subj_' + s);
+        }
+        return s.name || t('subj_' + s.id);
+      }
+      function subjColor(id) {
+        var idx = state.subjects.findIndex(function (s) { return s.id === id; });
+        return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
+      }
+
+      /* ================= المظهر واللغة ================= */
+      function applyAppearance() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.body.setAttribute('data-bg-style', state.bgStyle);
+        document.documentElement.style.setProperty('--font-scale', state.fontSize + 'px');
+        if (state.accent) {
+          document.documentElement.style.setProperty('--primary', state.accent);
+          document.documentElement.style.setProperty('--primary-soft', state.accent + '22');
+        }
+        document.querySelectorAll('#themeSelector .chip').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-val') === state.theme);
+        });
+        document.querySelectorAll('#bgStyleSelector .chip').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-val') === state.bgStyle);
+        });
+        document.querySelectorAll('#fontSizeSelector .chip').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-val') === state.fontSize);
+        });
+        document.querySelectorAll('#accentSwatches .swatch').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-color') === state.accent);
+        });
+      }
+
+      function applyLang() {
+        var L = state.lang;
+        document.documentElement.lang = L;
+        document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('pageTitle');
+        document.querySelectorAll('[data-i18n]').forEach(function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
+        document.querySelectorAll('[data-i18n-ph]').forEach(function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
+        $('langBtn').textContent = L === 'ar' ? 'Français' : 'العربية';
+      }
+
+      function toast(msg) {
+        var tt = $('toast');
+        tt.textContent = msg; tt.classList.add('show');
+        clearTimeout(tt._t); tt._t = setTimeout(function () { tt.classList.remove('show'); }, 2600);
+      }
+
+      /* ================= توازن المواد الأسبوعي ================= */
+      function renderWeeklyBalance() {
+        var grid = $('weeklyGoalsGrid');
+        grid.textContent = '';
+        var wk = currentWeekDates();
+        var totals = {};
+        state.subjects.forEach(function (s) { totals[s.id] = 0; });
+        wk.forEach(function (k) {
+          var d = getDay(k);
+          if (d && d.m) {
+            for (var id in d.m) if (totals[id] !== undefined) totals[id] += d.m[id];
+          }
+        });
+
+        var now = new Date();
+        var dow = (now.getDay() + 6) % 7; // الاثنين=0 ... الأحد=6
+        var elapsedDays = dow + 1;
+        var weekProgress = elapsedDays / 7;
+        var canWarn = elapsedDays >= 3;
+
+        var mostNeglected = null, worstGap = 0;
+        var totalActual = 0, totalGoal = 0;
+
+        state.subjects.forEach(function (s) {
+          var goalH = Number(state.goals[s.id]) || 6;
+          var curMin = totals[s.id] || 0;
+          var curH = round2(curMin / 60);
+          var pct = Math.min(100, Math.round((curH / goalH) * 100));
+          var expectedH = goalH * weekProgress;
+          var gap = expectedH - curH;
+          var ratio = expectedH > 0 ? curH / expectedH : 1;
+
+          totalActual += curH;
+          totalGoal += goalH;
+
+          var status = 'on-track';
+          if (curH >= goalH * 0.95) status = 'done';
+          else if (canWarn && ratio < 0.7) status = 'behind';
+
+          if (canWarn && ratio < 0.7 && gap > 1 && gap > worstGap) {
+            worstGap = gap;
+            mostNeglected = {
+              s: subjName(s),
+              cur: fmtDur(curMin),
+              goal: goalH + t('hU')
+            };
+          }
+
+          var item = el('div', 'goal-item goal-' + status);
+          var top = el('div', 'goal-top');
+          top.appendChild(el('span', 'goal-name', subjName(s)));
+          top.appendChild(el('span', 'goal-vals', curH + ' / ' + goalH + t('hU')));
+          item.appendChild(top);
+
+          var bar = el('div', 'progress-bar');
+          var fill = el('div', 'progress-fill' + (status === 'done' ? ' done' : status === 'behind' ? ' behind' : ''));
+          fill.style.width = pct + '%';
+          bar.appendChild(fill);
+          if (status !== 'done') {
+            var marker = el('div', 'pace-marker');
+            marker.style.left = Math.min(100, weekProgress * 100) + '%';
+            bar.appendChild(marker);
+          }
+          item.appendChild(bar);
+
+          var sub = el('div', 'goal-status');
+          if (status === 'done') sub.textContent = t('balanceDone');
+          else if (status === 'behind') sub.textContent = t('balanceBehind') + ' — ' + t('balanceExpected', { x: round2(expectedH) + t('hU') });
+          else sub.textContent = t('balanceOnTrack') + ' — ' + t('balanceExpected', { x: round2(expectedH) + t('hU') });
+          item.appendChild(sub);
+
+          grid.appendChild(item);
+        });
+
+        // ملخص
+        var summary = $('balanceSummary');
+        summary.textContent = '';
+        var totalPct = totalGoal > 0 ? Math.min(100, Math.round((totalActual / totalGoal) * 100)) : 0;
+        var sumTop = el('div', 'balance-summary-top');
+        sumTop.appendChild(el('span', 'balance-summary-label', t('balanceTotal')));
+        sumTop.appendChild(el('span', 'balance-summary-val', round2(totalActual) + ' / ' + totalGoal + t('hU') + ' (' + totalPct + '%)'));
+        summary.appendChild(sumTop);
+
+        var sumBar = el('div', 'progress-bar big');
+        var sumFill = el('div', 'progress-fill');
+        sumFill.style.width = totalPct + '%';
+        sumBar.appendChild(sumFill);
+        var sumMarker = el('div', 'pace-marker');
+        sumMarker.style.left = Math.min(100, weekProgress * 100) + '%';
+        sumBar.appendChild(sumMarker);
+        summary.appendChild(sumBar);
+
+        var sumFoot = el('div', 'balance-summary-foot');
+        sumFoot.appendChild(el('span', '', t('balanceDayOf', { d: elapsedDays })));
+        sumFoot.appendChild(el('span', '', t('balancePace') + ': ' + Math.round(weekProgress * 100) + '%'));
+        summary.appendChild(sumFoot);
+
+        // التنبيه
+        var alertBox = $('balanceAlert');
+        alertBox.hidden = false;
+        if (mostNeglected) {
+          alertBox.textContent = '⚠️ ' + t('neglectAlert', mostNeglected);
+        } else if (!canWarn) {
+          alertBox.textContent = 'ℹ️ ' + t('balanceEarlyWeek');
+        } else {
+          alertBox.textContent = '✅ ' + t('allBalanced');
+        }
+      }
+
+      /* ================= الجدول الأسبوعي ================= */
+      function renderWeeklySchedule() {
+        var wrap = $('weeklyScheduleWrap');
+        wrap.textContent = '';
+        var table = el('table', 'sched-table');
+        var thead = el('thead'), trH = el('tr');
+        trH.appendChild(el('th', '', state.lang === 'ar' ? 'التوقيت' : 'Horaire'));
+        var todayIdx = new Date().getDay();
+
+        WEEK_DAYS.forEach(function (d) {
+          var th = el('th', d.idx === todayIdx ? 'today-col' : '', state.lang === 'ar' ? d.ar : d.fr);
+          trH.appendChild(th);
+        });
+        thead.appendChild(trH);
+        table.appendChild(thead);
+
+        var tbody = el('tbody');
+        TIME_SLOTS.forEach(function (slot, sIdx) {
+          var tr = el('tr');
+          tr.appendChild(el('td', 'slot-time', slot.time));
+          WEEK_DAYS.forEach(function (d) {
+            var td = el('td');
+            var cellData = (state.weeklyPlan[d.idx] && state.weeklyPlan[d.idx][sIdx]) || { subj: 'free', task: 'task_free' };
+            if (cellData.subj === 'free') {
+              td.appendChild(el('span', 'cell-free', subjName('free')));
+            } else {
+              td.appendChild(el('span', 'cell-subj', subjName(cellData.subj)));
+              var badgeCls = 'cell-task' + (cellData.task === 'task_nat' ? ' cell-nat' : (cellData.task === 'task_serie' ? ' cell-exo' : ''));
+              td.appendChild(el('span', badgeCls, t(cellData.task)));
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+
+      function renderPlanEditor() {
+        var sel = $('editDaySelect');
+        if (!sel.options.length) {
+          WEEK_DAYS.forEach(function (d) {
+            var opt = el('option', '', state.lang === 'ar' ? d.ar : d.fr);
+            opt.value = d.idx;
+            sel.appendChild(opt);
+          });
+        }
+        var dayIdx = Number(sel.value || 1);
+        var container = $('planEditorContainer');
+        container.textContent = '';
+
+        var tasksList = ['task_serie', 'task_nat', 'task_cours_exo', 'task_resume_exo', 'task_free'];
+        TIME_SLOTS.forEach(function (slot, sIdx) {
+          var row = el('div', 'plan-editor-row');
+          row.appendChild(el('strong', '', slot.time));
+
+          var cur = (state.weeklyPlan[dayIdx] && state.weeklyPlan[dayIdx][sIdx]) || { subj: 'free', task: 'task_free' };
+
+          var subjSel = el('select');
+          var optFree = el('option', '', subjName('free')); optFree.value = 'free';
+          subjSel.appendChild(optFree);
+          state.subjects.forEach(function (s) {
+            var o = el('option', '', subjName(s)); o.value = s.id;
+            subjSel.appendChild(o);
+          });
+          subjSel.value = cur.subj;
+
+          var taskSel = el('select');
+          tasksList.forEach(function (tk) {
+            var o = el('option', '', t(tk)); o.value = tk;
+            taskSel.appendChild(o);
+          });
+          taskSel.value = cur.task;
+
+          function updateSlot() {
+            if (!state.weeklyPlan[dayIdx]) state.weeklyPlan[dayIdx] = [];
+            state.weeklyPlan[dayIdx][sIdx] = { subj: subjSel.value, task: subjSel.value === 'free' ? 'task_free' : taskSel.value };
+            saveState();
+            renderWeeklySchedule();
+          }
+          subjSel.addEventListener('change', updateSlot);
+          taskSel.addEventListener('change', updateSlot);
+
+          row.appendChild(subjSel);
+          row.appendChild(taskSel);
+          container.appendChild(row);
+        });
+      }
+
+      function autoFillFromPlan() {
+        var dayOfWeek = parseKey(selectedDate).getDay();
+        var slots = state.weeklyPlan[dayOfWeek] || [];
+        var added = false;
+        var d = ensureDay(selectedDate);
+        slots.forEach(function (sl, idx) {
+          if (sl.subj && sl.subj !== 'free') {
+            var mins = TIME_SLOTS[idx] ? TIME_SLOTS[idx].mins : 120;
+            d.m[sl.subj] = (d.m[sl.subj] || 0) + mins;
+            added = true;
+          }
+        });
+        if (!added) { toast(t('noPlanToday')); return; }
+        saveState();
+        renderForm();
+        renderDashboard();
+        toast(t('autoFilled'));
+      }
+
+      /* ================= الرسوم البيانية ================= */
+      function getThemeColors() {
+        var cs = getComputedStyle(document.documentElement);
+        function g(n) { return cs.getPropertyValue(n).trim(); }
+        return {
+          text: g('--text'), muted: g('--muted'), grid: g('--grid'),
+          primary: g('--primary'), good: g('--good'), warn: g('--warn'), card: g('--card')
+        };
+      }
+
+      function setupCanvas(canvas) {
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var w = Math.max(280, rect.width || 400);
+        var h = Math.max(200, rect.height || 240);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx: ctx, w: w, h: h };
+      }
+
+      function drawGridAndAxes(ctx, w, h, padL, padR, padT, padB, maxY, steps, yLabels) {
+        var c = getThemeColors();
+        var plotW = w - padL - padR, plotH = h - padT - padB;
+        ctx.strokeStyle = c.grid;
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (var i = 0; i <= steps; i++) {
+          var y = padT + plotH - (i / steps) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          var lbl = yLabels ? yLabels[i] : round2((maxY / steps) * i);
+          ctx.fillText(String(lbl), padL - 6, y);
+        }
+        return { plotW: plotW, plotH: plotH };
+      }
+
+      function renderLineCanvas(canvasId, emptyId, labels, values, color) {
+        var canvas = $(canvasId), box = canvas.parentElement, empty = $(emptyId);
+        var hasData = values.some(function (v) { return v != null && v > 0; });
+        if (!hasData) { empty.textContent = t('emptyChart'); empty.hidden = false; box.hidden = true; return; }
+        empty.hidden = true; box.hidden = false;
+
+        var s = setupCanvas(canvas), ctx = s.ctx, w = s.w, h = s.h;
+        var padL = 36, padR = 14, padT = 16, padB = 26;
+        var maxVal = Math.max(4, Math.ceil(Math.max.apply(null, values.filter(function (v) { return v != null; }))));
+        var g = drawGridAndAxes(ctx, w, h, padL, padR, padT, padB, maxVal, 4);
+        var c = getThemeColors();
+        var pts = [];
+        var stepX = labels.length > 1 ? g.plotW / (labels.length - 1) : g.plotW / 2;
+
+        values.forEach(function (v, i) {
+          var x = labels.length > 1 ? padL + i * stepX : padL + g.plotW / 2;
+          if (labels.length <= 10 || i % Math.ceil(labels.length / 7) === 0) {
+            ctx.fillStyle = c.muted;
+            ctx.textAlign = 'center';
+            ctx.fillText(labels[i], x, h - 10);
+          }
+          if (v == null) return;
+          var y = padT + g.plotH - (v / maxVal) * g.plotH;
+          pts.push({ x: x, y: y, label: labels[i], val: v + t('hU') });
+        });
+
+        if (!pts.length) return;
+
+        // منطقة التظليل
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, padT + g.plotH);
+        pts.forEach(function (p) { ctx.lineTo(p.x, p.y); });
+        ctx.lineTo(pts[pts.length - 1].x, padT + g.plotH);
+        ctx.closePath();
+        ctx.fillStyle = color + '25';
+        ctx.fill();
+
+        // الخط
+        ctx.beginPath();
+        pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // النقاط
+        pts.forEach(function (p) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+
+        chartHoverData[canvasId] = pts;
+      }
+
+      function renderStackedBarCanvas(canvasId, emptyId, legendId, labels, datasets) {
+        var canvas = $(canvasId), box = canvas.parentElement, empty = $(emptyId), leg = $(legendId);
+        var hasData = datasets.some(function (ds) { return ds.data.some(function (v) { return v > 0; }); });
+        leg.textContent = '';
+        if (!hasData) { empty.textContent = t('emptyChart'); empty.hidden = false; box.hidden = true; return; }
+        empty.hidden = true; box.hidden = false;
+
+        var s = setupCanvas(canvas), ctx = s.ctx, w = s.w, h = s.h;
+        var padL = 36, padR = 14, padT = 16, padB = 26;
+        var colTotals = labels.map(function (_, idx) {
+          return datasets.reduce(function (sum, ds) { return sum + (ds.data[idx] || 0); }, 0);
+        });
+        var maxVal = Math.max(4, Math.ceil(Math.max.apply(null, colTotals)));
+        var g = drawGridAndAxes(ctx, w, h, padL, padR, padT, padB, maxVal, 4);
+        var c = getThemeColors();
+        var barSlot = g.plotW / labels.length;
+        var barW = Math.min(48, barSlot * 0.6);
+        var pts = [];
+
+        labels.forEach(function (lbl, i) {
+          var x = padL + i * barSlot + (barSlot - barW) / 2;
+          var curY = padT + g.plotH;
+          var tipLines = [lbl];
+          datasets.forEach(function (ds) {
+            var v = ds.data[i] || 0;
+            if (v > 0) {
+              var barH = (v / maxVal) * g.plotH;
+              curY -= barH;
+              ctx.fillStyle = ds.color;
+              ctx.fillRect(x, curY, barW, barH);
+              tipLines.push(ds.label + ': ' + v + t('hU'));
+            }
+          });
+          pts.push({ x: x + barW / 2, y: Math.min(curY, padT + g.plotH - 6), label: tipLines.join('\n'), val: '' });
+          ctx.fillStyle = c.muted;
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, x + barW / 2, h - 10);
+        });
+
+        datasets.forEach(function (ds) {
+          var item = el('span', 'legend-item');
+          var dot = el('span', 'legend-dot'); dot.style.background = ds.color;
+          item.appendChild(dot); item.appendChild(el('span', '', ds.label));
+          leg.appendChild(item);
+        });
+        chartHoverData[canvasId] = pts;
+      }
+
+      function renderDualLineCanvas(canvasId, emptyId, legendId, labels, focusArr, energyArr) {
+        var canvas = $(canvasId), box = canvas.parentElement, empty = $(emptyId), leg = $(legendId);
+        var hasData = focusArr.some(Boolean) || energyArr.some(Boolean);
+        leg.textContent = '';
+        if (!hasData) { empty.textContent = t('emptyChart'); empty.hidden = false; box.hidden = true; return; }
+        empty.hidden = true; box.hidden = false;
+
+        var s = setupCanvas(canvas), ctx = s.ctx, w = s.w, h = s.h;
+        var padL = 32, padR = 14, padT = 16, padB = 26;
+        var g = drawGridAndAxes(ctx, w, h, padL, padR, padT, padB, 5, 5, [0, 1, 2, 3, 4, 5]);
+        var c = getThemeColors();
+        var stepX = labels.length > 1 ? g.plotW / (labels.length - 1) : g.plotW / 2;
+        var pts = [];
+
+        function drawSeries(arr, color) {
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.lineJoin = 'round';
+          var started = false;
+          arr.forEach(function (v, i) {
+            var x = labels.length > 1 ? padL + i * stepX : padL + g.plotW / 2;
+            if (v) {
+              var y = padT + g.plotH - (v / 5) * g.plotH;
+              if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            } else {
+              started = false;
+            }
+          });
+          ctx.stroke();
+          arr.forEach(function (v, i) {
+            if (v) {
+              var x = labels.length > 1 ? padL + i * stepX : padL + g.plotW / 2;
+              var y = padT + g.plotH - (v / 5) * g.plotH;
+              ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+            }
+          });
+        }
+
+        drawSeries(focusArr, c.good);
+        drawSeries(energyArr, c.warn);
+
+        labels.forEach(function (lbl, i) {
+          var x = labels.length > 1 ? padL + i * stepX : padL + g.plotW / 2;
+          if (labels.length <= 10 || i % Math.ceil(labels.length / 7) === 0) {
+            ctx.fillStyle = c.muted; ctx.textAlign = 'center'; ctx.fillText(lbl, x, h - 10);
+          }
+          var f = focusArr[i], e = energyArr[i];
+          if (f || e) {
+            var yF = f ? (padT + g.plotH - (f / 5) * g.plotH) : null;
+            var yE = e ? (padT + g.plotH - (e / 5) * g.plotH) : null;
+            var y = (yF !== null && yE !== null) ? (yF + yE) / 2 : (yF !== null ? yF : yE);
+            var parts = [lbl];
+            if (f) parts.push(t('focus') + ': ' + f + '/5');
+            if (e) parts.push(t('energy') + ': ' + e + '/5');
+            pts.push({ x: x, y: y, label: parts.join('\n'), val: '' });
+          }
+        });
+
+        [{ lbl: t('focus'), col: c.good }, { lbl: t('energy'), col: c.warn }].forEach(function (it) {
+          var item = el('span', 'legend-item');
+          var dot = el('span', 'legend-dot'); dot.style.background = it.col;
+          item.appendChild(dot); item.appendChild(el('span', '', it.lbl));
+          leg.appendChild(item);
+        });
+        chartHoverData[canvasId] = pts;
+      }
+
+      function renderScatterCanvas(canvasId, emptyId, points) {
+        var canvas = $(canvasId), box = canvas.parentElement, empty = $(emptyId);
+        if (points.length < 2) { empty.textContent = t('emptyScatter'); empty.hidden = false; box.hidden = true; return; }
+        empty.hidden = true; box.hidden = false;
+
+        var s = setupCanvas(canvas), ctx = s.ctx, w = s.w, h = s.h;
+        var padL = 36, padR = 16, padT = 16, padB = 26;
+        var maxX = Math.max(4, Math.ceil(Math.max.apply(null, points.map(function (p) { return p.x; }))));
+        var g = drawGridAndAxes(ctx, w, h, padL, padR, padT, padB, 5, 5, [0, 1, 2, 3, 4, 5]);
+        var c = getThemeColors();
+        var pts = [];
+
+        for (var xTick = 0; xTick <= maxX; xTick += Math.max(1, Math.floor(maxX / 4))) {
+          var xx = padL + (xTick / maxX) * g.plotW;
+          ctx.fillStyle = c.muted; ctx.textAlign = 'center';
+          ctx.fillText(xTick + t('hU'), xx, h - 10);
+        }
+
+        points.forEach(function (p) {
+          var cx = padL + (p.x / maxX) * g.plotW;
+          var cy = padT + g.plotH - (p.y / 5) * g.plotH;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = c.primary;
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          pts.push({ x: cx, y: cy, label: p.x + t('hU') + ' • ' + t('focus') + ': ' + p.y + '/5', val: '' });
+        });
+        chartHoverData[canvasId] = pts;
+      }
+
+      function renderCharts() {
+        var c = getThemeColors();
+        var dates = periodDates();
+        var labels = dates.map(fmtShort);
+        var today = todayKey();
+
+        // 1) خط الساعات
+        var lineValues = dates.map(function (k) {
+          if (currentPeriod === 7 && k > today) return null;
+          return round2(dayMin(getDay(k)) / 60);
+        });
+        renderLineCanvas('lineChart', 'emptyLine', labels, lineValues, c.primary);
+
+        // 2) توزيع المواد
+        var groups, barLabels;
+        if (distMode === 'week') {
+          var w = currentWeekDates();
+          groups = w.map(function (k) { return [k]; });
+          barLabels = w.map(function (k) { return k > today ? '' : fmtShort(k); });
+        } else {
+          groups = [];
+          for (var i = 4; i >= 1; i--) groups.push(getWeekDates(todayKey(), -i));
+          barLabels = groups.map(function (g) { return fmtShort(g[0]); });
+        }
+        var datasets = state.subjects.map(function (s) {
+          return {
+            label: subjName(s),
+            color: subjColor(s.id),
+            data: groups.map(function (g) {
+              return round2(g.reduce(function (a, k) { var d = getDay(k); return a + (d && d.m[s.id] || 0); }, 0) / 60);
+            })
+          };
+        });
+        renderStackedBarCanvas('barChart', 'emptyBar', 'barLegend', barLabels, datasets);
+
+        // 3) التركيز والطاقة
+        renderDualLineCanvas('dualChart', 'emptyDual', 'dualLegend', labels,
+          dates.map(function (k) { var d = getDay(k); return d && d.focus || null; }),
+          dates.map(function (k) { var d = getDay(k); return d && d.energy || null; })
+        );
+
+        // 4) مبعثر الساعات × التركيز
+        var scPts = [];
+        dates.forEach(function (k) { var d = getDay(k); if (d && d.focus) scPts.push({ x: round2(dayMin(d) / 60), y: d.focus }); });
+        renderScatterCanvas('scatterChart', 'emptyScatter', scPts);
+      }
+
+      function bindChartTooltips() {
+        var tip = $('chartTip');
+        ['lineChart', 'barChart', 'dualChart', 'scatterChart'].forEach(function (id) {
+          var canvas = $(id);
+          canvas.addEventListener('mousemove', function (e) {
+            var pts = chartHoverData[id] || [];
+            if (!pts.length) { tip.hidden = true; return; }
+            var rect = canvas.getBoundingClientRect();
+            var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+            var closest = null, minDist = 28;
+            pts.forEach(function (p) {
+              var dist = Math.hypot(p.x - mx, p.y - my);
+              if (dist < minDist) { minDist = dist; closest = p; }
+            });
+            if (closest) {
+              tip.textContent = closest.val ? (closest.label + ': ' + closest.val) : closest.label;
+              var left = e.clientX + 12, top = e.clientY - 28;
+              if (left + 180 > window.innerWidth) left = e.clientX - 190;
+              if (top < 8) top = e.clientY + 18;
+              tip.style.left = left + 'px';
+              tip.style.top = top + 'px';
+              tip.hidden = false;
+            } else {
+              tip.hidden = true;
+            }
+          });
+          canvas.addEventListener('mouseleave', function () { tip.hidden = true; });
+        });
+      }
+
+      /* ================= النموذج والسجل والملخص ================= */
+      function renderForm() {
+        var tk = todayKey();
+        $('dateInput').value = selectedDate;
+        $('dateInput').max = tk;
+        var isToday = selectedDate === tk;
+        $('todayBtn').hidden = isToday;
+        $('editBadge').hidden = isToday;
+        if (!isToday) $('editBadge').textContent = t('editingDay', { d: fmtLong(selectedDate) });
+
+        var box = $('subjectInputs');
+        box.textContent = '';
+        var day = getDay(selectedDate);
+        state.subjects.forEach(function (s) {
+          var row = el('div', 'subject-row');
+          var name = subjName(s);
+          row.appendChild(el('span', 'name', name));
+
+          var inp = el('input');
+          inp.type = 'number'; inp.min = 0; inp.max = MAX_MIN; inp.step = 5;
+          inp.placeholder = '0';
+          inp.value = day && day.m[s.id] ? day.m[s.id] : '';
+          inp.addEventListener('input', function () {
+            var v = Math.min(MAX_MIN, Math.max(0, parseInt(inp.value, 10) || 0));
+            setMinutes(s.id, v);
+          });
+          row.appendChild(inp);
+          row.appendChild(el('span', 'unit', t('minUnit')));
+
+          [30, 60, 120].forEach(function (inc) {
+            var lbl;
+            if (inc === 60) lbl = '1' + t('hU');
+            else if (inc === 120) lbl = '2' + t('hU');
+            else lbl = '30' + t('minShort');
+            var b = el('button', 'quick', '+' + lbl);
+            b.type = 'button';
+            b.addEventListener('click', function () {
+              var d = getDay(selectedDate);
+              var v = Math.min(MAX_MIN, (d && d.m[s.id] ? d.m[s.id] : 0) + inc);
+              inp.value = v; setMinutes(s.id, v);
+            });
+            row.appendChild(b);
+          });
+          box.appendChild(row);
+        });
+
+        $('dayTotal').textContent = fmtDur(dayMin(getDay(selectedDate)));
+        buildScale('focusScale', 'focus');
+        buildScale('energyScale', 'energy');
+        $('noteInput').value = day ? day.note : '';
+      }
+
+      function setMinutes(id, v) {
+        var d = ensureDay(selectedDate);
+        if (v > 0) d.m[id] = v; else delete d.m[id];
+        pruneDay(selectedDate); saveState();
+        $('dayTotal').textContent = fmtDur(dayMin(getDay(selectedDate)));
+        debounce('dash', renderDashboard, 200);
+      }
+
+      function buildScale(wrapId, field) {
+        var wrap = $(wrapId); wrap.textContent = '';
+        var d = getDay(selectedDate), cur = d ? d[field] : null;
+        for (var i = 1; i <= 5; i++) {
+          (function (n) {
+            var b = el('button', n === cur ? 'active' : '', String(n));
+            b.type = 'button';
+            b.addEventListener('click', function () {
+              var day = ensureDay(selectedDate);
+              day[field] = day[field] === n ? null : n;
+              pruneDay(selectedDate); saveState();
+              buildScale(wrapId, field);
+            });
+            wrap.appendChild(b);
+          })(i);
+        }
+      }
+
+      function renderSummary() {
+        // اليوم
+        $('statToday').textContent = fmtDur(dayMin(getDay(todayKey())));
+
+        // هذا الأسبوع (اثنين → أحد)
+        var thisWeek = currentWeekDates();
+        var weekMin = thisWeek.reduce(function (a, k) { return a + dayMin(getDay(k)); }, 0);
+        $('statWeek').textContent = fmtDur(weekMin);
+
+        // متوسط التركيز — هذا الأسبوع
+        var fs = thisWeek.map(function (k) { var d = getDay(k); return d && d.focus; }).filter(Boolean);
+        $('statFocus').textContent = fs.length
+          ? String(round2(fs.reduce(function (a, b) { return a + b; }, 0) / fs.length))
+          : '—';
+
+        // المقارنة — مقارنة بنفس عدد الأيام من الأسبوع الماضي
+        var now = new Date();
+        var dow = (now.getDay() + 6) % 7;
+        var elapsed = dow + 1;
+        var thisSlice = thisWeek.slice(0, elapsed);
+        var lastSlice = prevWeekDates().slice(0, elapsed);
+        var thisMin = thisSlice.reduce(function (a, k) { return a + dayMin(getDay(k)); }, 0);
+        var lastMin = lastSlice.reduce(function (a, k) { return a + dayMin(getDay(k)); }, 0);
+
+        var cmp = $('statCompare'), tr = $('statTrend');
+        tr.textContent = ''; tr.className = '';
+        cmp.style.color = '';
+
+        if (!thisMin && !lastMin) {
+          cmp.textContent = '—';
+          tr.textContent = '';
+          return;
+        }
+        var diff = thisMin - lastMin;
+        if (diff > 0) {
+          cmp.textContent = '+' + fmtDur(diff);
+          cmp.style.color = 'var(--good)';
+          tr.className = 'trend-up';
+          tr.textContent = t('vsLastWeek', { x: fmtDur(lastMin) });
+        } else if (diff < 0) {
+          cmp.textContent = '\u2212' + fmtDur(-diff);
+          cmp.style.color = 'var(--bad)';
+          tr.className = 'trend-down';
+          tr.textContent = t('vsLastWeek', { x: fmtDur(lastMin) });
+        } else {
+          cmp.textContent = '±0';
+          cmp.style.color = 'var(--muted)';
+          tr.className = 'trend-same';
+          tr.textContent = t('vsLastWeek', { x: fmtDur(lastMin) });
+        }
+      }
+
+      function renderHistory() {
+        var list = $('historyList'); list.textContent = '';
+        var allKeys = Object.keys(state.days).sort().reverse();
+        if (!allKeys.length) { list.appendChild(el('div', 'empty', t('noHistory'))); return; }
+
+        // تجميع حسب الأسبوع (اثنين → أحد)
+        var weeks = {}, weekOrder = [];
+        allKeys.forEach(function (k) {
+          var ws = getWeekStart(k);
+          if (!weeks[ws]) { weeks[ws] = []; weekOrder.push(ws); }
+          weeks[ws].push(k);
+        });
+        weekOrder.sort().reverse();
+
+        var MAX_WEEKS = 6;
+        var shownWeeks = weekOrder.slice(0, MAX_WEEKS);
+        var hiddenWeeks = weekOrder.length - shownWeeks.length;
+        var hiddenDays = hiddenWeeks > 0
+          ? weekOrder.slice(MAX_WEEKS).reduce(function (a, ws) { return a + weeks[ws].length; }, 0)
+          : 0;
+
+        shownWeeks.forEach(function (ws) {
+          var keys = weeks[ws];
+          var weekTotal = keys.reduce(function (a, k) { return a + dayMin(state.days[k]); }, 0);
+          var weekEnd = addDays(ws, 6);
+
+          var weekBlock = el('div', 'history-week');
+          var hdr = el('div', 'history-week-header');
+          hdr.appendChild(el('span', 'hw-range', t('histWeekHeader', { start: fmtShort(ws), end: fmtShort(weekEnd) })));
+          hdr.appendChild(el('span', 'hw-total', fmtDur(weekTotal)));
+          weekBlock.appendChild(hdr);
+
+          keys.forEach(function (k) {
+            var d = state.days[k];
+            var item = el('div', 'history-item');
+
+            // كتلة التاريخ
+            var dateBlock = el('div', 'history-date');
+            var dt = parseKey(k);
+            var dayName = '';
+            try {
+              dayName = dt.toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'ar-MA-u-nu-latn', { weekday: 'short' });
+            } catch (e) { dayName = ''; }
+            dateBlock.appendChild(el('div', 'day-name', dayName));
+            dateBlock.appendChild(el('div', 'day-num', fmtShort(k)));
+            item.appendChild(dateBlock);
+
+            // المحتوى
+            var content = el('div', 'history-content');
+            var stats = el('div', 'history-stats');
+            stats.appendChild(el('span', 'h-total', fmtDur(dayMin(d))));
+            if (d.focus) stats.appendChild(el('span', 'badge-focus', t('focusShort') + ' ' + d.focus + '/5'));
+            if (d.energy) stats.appendChild(el('span', 'badge-energy', t('energyShort') + ' ' + d.energy + '/5'));
+            content.appendChild(stats);
+
+            // شرائح المواد (ملونة ومطابقة للرسوم)
+            var subjWrap = el('div', 'history-subjects');
+            var subjIds = Object.keys(d.m || {}).filter(function (id) { return d.m[id] > 0; });
+            subjIds.sort(function (a, b) { return d.m[b] - d.m[a]; });
+            subjIds.forEach(function (id) {
+              var color = subjColor(id);
+              var chip = el('span', 'subj-chip');
+              chip.style.background = color + '20';
+              chip.style.color = color;
+              chip.style.borderColor = color + '40';
+              chip.textContent = subjName(id) + ' ' + fmtDur(d.m[id]);
+              subjWrap.appendChild(chip);
+            });
+            if (subjWrap.children.length) content.appendChild(subjWrap);
+
+            if (d.note) content.appendChild(el('div', 'history-note', '📝 ' + d.note));
+            item.appendChild(content);
+
+            // أزرار
+            var act = el('div', 'history-actions');
+            var eb = el('button', 'icon-btn', '✏️');
+            eb.type = 'button'; eb.title = t('edit');
+            eb.addEventListener('click', function () {
+              selectedDate = k; renderForm();
+              document.querySelector('[data-tab="tab-track"]').click();
+              setTimeout(function () { $('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+            });
+            var db = el('button', 'icon-btn danger', '🗑️');
+            db.type = 'button'; db.title = t('del');
+            db.addEventListener('click', function () {
+              if (!confirm(t('delDayConfirm', { d: fmtLong(k) }))) return;
+              delete state.days[k]; saveState();
+              if (k === selectedDate) renderForm();
+              renderDashboard();
+            });
+            act.appendChild(eb); act.appendChild(db);
+            item.appendChild(act);
+
+            weekBlock.appendChild(item);
+          });
+
+          list.appendChild(weekBlock);
+        });
+
+        if (hiddenDays > 0) {
+          list.appendChild(el('div', 'history-more', t('histMore', { n: hiddenDays })));
+        }
+      }
+
+      function renderSettingsControls() {
+        var swWrap = $('accentSwatches'); swWrap.textContent = '';
+        ACCENTS.forEach(function (col) {
+          var b = el('button', 'swatch' + (state.accent === col ? ' active' : ''));
+          b.type = 'button'; b.style.background = col; b.setAttribute('data-color', col);
+          b.addEventListener('click', function () {
+            state.accent = col; saveState(); applyAppearance(); renderCharts();
+          });
+          swWrap.appendChild(b);
+        });
+
+        var gEdit = $('goalsEditor'); gEdit.textContent = '';
+        state.subjects.forEach(function (s) {
+          var row = el('div', 'subject-row');
+          row.appendChild(el('span', 'name', subjName(s)));
+          var inp = el('input'); inp.type = 'number'; inp.min = 1; inp.max = 60;
+          inp.value = state.goals[s.id] || 6;
+          inp.addEventListener('change', function () {
+            state.goals[s.id] = Math.max(1, Number(inp.value) || 6);
+            saveState(); renderWeeklyBalance();
+          });
+          row.appendChild(inp);
+          row.appendChild(el('span', 'unit', t('hU')));
+
+          var del = el('button', 'icon-btn danger', '✕');
+          del.type = 'button';
+          del.title = t('removeSubject');
+          del.addEventListener('click', function () {
+            if (state.subjects.length <= 1) { toast(t('keepOne')); return; }
+            if (!confirm(t('removeSubjectConfirm', { s: subjName(s) }))) return;
+            state.subjects = state.subjects.filter(function (x) { return x.id !== s.id; });
+            delete state.goals[s.id];
+            for (var dk in state.weeklyPlan) {
+              (state.weeklyPlan[dk] || []).forEach(function (slot) {
+                if (slot && slot.subj === s.id) { slot.subj = 'free'; slot.task = 'task_free'; }
+              });
+            }
+            saveState();
+            renderForm(); renderSettingsControls(); renderPlanEditor(); renderDashboard();
+          });
+          row.appendChild(del);
+          gEdit.appendChild(row);
+        });
+      }
+
+      function renderDashboard() {
+        if (!state.examDate) {
+          $('countdownDays').textContent = '—';
+          $('countdownLbl').textContent = t('countdownUnset');
+        } else {
+          $('countdownDays').textContent = Math.max(0, daysBetween(todayKey(), state.examDate));
+          $('countdownLbl').textContent = t('countdownLbl');
+        }
+        renderSummary();
+        renderWeeklyBalance();
+        renderWeeklySchedule();
+        renderHistory();
+        renderCharts();
+        $('examDateInput').value = state.examDate || '';
+      }
+
+      /* ================= ربط الأحداث ================= */
+      function bindEvents() {
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.nav-tab').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var target = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-panel').forEach(function (p) { p.hidden = p.id !== target; });
+            if (target === 'tab-stats') {
+              requestAnimationFrame(function () { renderCharts(); });
+            }
+          });
+        });
+
+        $('goEditPlanBtn').addEventListener('click', function () {
+          document.querySelector('[data-tab="tab-settings"]').click();
+          setTimeout(function () { $('planEditorContainer').scrollIntoView({ behavior: 'smooth' }); }, 40);
+        });
+
+        $('quickThemeBtn').addEventListener('click', function () {
+          var order = ['light', 'sepia', 'dark'];
+          state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+          saveState(); applyAppearance(); renderCharts();
+        });
+
+        $('langBtn').addEventListener('click', function () {
+          state.lang = state.lang === 'ar' ? 'fr' : 'ar';
+          $('editDaySelect').innerHTML = '';
+          saveState(); applyLang(); renderForm(); renderPlanEditor(); renderDashboard();
+        });
+
+        $('autoFillPlanBtn').addEventListener('click', autoFillFromPlan);
+
+        $('dateInput').addEventListener('change', function (e) {
+          if (isKey(e.target.value) && e.target.value <= todayKey()) selectedDate = e.target.value;
+          renderForm();
+        });
+        $('todayBtn').addEventListener('click', function () { selectedDate = todayKey(); renderForm(); });
+
+        $('saveBtn').addEventListener('click', function () {
+          var d = ensureDay(selectedDate);
+          d.note = $('noteInput').value.trim().slice(0, 500);
+          pruneDay(selectedDate); saveState(); renderDashboard();
+          toast(t('saved'));
+        });
+
+        $('addSubjectBtn').addEventListener('click', function () {
+          if (state.subjects.length >= MAX_SUBJECTS) { toast(t('subjectLimit', { n: MAX_SUBJECTS })); return; }
+          var v = prompt(t('newSubjectPrompt'));
+          if (!v || !v.trim()) return;
+          v = v.trim().slice(0, 40);
+          var dup = state.subjects.some(function (s) { return (s.name || t('subj_' + s.id)) === v; });
+          if (dup) { toast(t('subjectExists')); return; }
+          var id = 'c' + Date.now().toString(36);
+          state.subjects.push({ id: id, name: v });
+          state.goals[id] = 6;
+          saveState();
+          renderForm(); renderSettingsControls(); renderPlanEditor(); renderDashboard();
+        });
+
+        $('themeSelector').addEventListener('click', function (e) {
+          var b = e.target.closest('.chip'); if (!b) return;
+          state.theme = b.getAttribute('data-val'); saveState(); applyAppearance(); renderCharts();
+        });
+        $('bgStyleSelector').addEventListener('click', function (e) {
+          var b = e.target.closest('.chip'); if (!b) return;
+          state.bgStyle = b.getAttribute('data-val'); saveState(); applyAppearance();
+        });
+        $('fontSizeSelector').addEventListener('click', function (e) {
+          var b = e.target.closest('.chip'); if (!b) return;
+          state.fontSize = b.getAttribute('data-val'); saveState(); applyAppearance();
+        });
+
+        $('editDaySelect').addEventListener('change', renderPlanEditor);
+        $('resetPlanBtn').addEventListener('click', function () {
+          state.weeklyPlan = defaultWeeklyPlan();
+          saveState(); renderPlanEditor(); renderWeeklySchedule();
+          toast(t('planResetDone'));
+        });
+
+        $('periodFilter').addEventListener('click', function (e) {
+          var b = e.target.closest('.chip'); if (!b) return;
+          document.querySelectorAll('#periodFilter .chip').forEach(function (c) { c.classList.remove('active'); });
+          b.classList.add('active');
+          currentPeriod = Number(b.getAttribute('data-days'));
+          renderCharts();
+        });
+        $('distFilter').addEventListener('click', function (e) {
+          var b = e.target.closest('.chip'); if (!b) return;
+          document.querySelectorAll('#distFilter .chip').forEach(function (c) { c.classList.remove('active'); });
+          b.classList.add('active');
+          distMode = b.getAttribute('data-dist');
+          renderCharts();
+        });
+
+        $('examDateInput').addEventListener('change', function (e) {
+          state.examDate = isKey(e.target.value) ? e.target.value : null;
+          saveState(); renderDashboard();
+        });
+
+        $('exportBtn').addEventListener('click', function () {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'suivi-bac-' + todayKey() + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          toast(t('exported'));
+        });
+        $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+        $('importFile').addEventListener('change', function (e) {
+          var file = e.target.files[0]; e.target.value = '';
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var p = JSON.parse(reader.result);
+              if (!p || !p.days || !confirm(t('importConfirm'))) return;
+              state = Object.assign(freshState(), p);
+              saveState(); applyAppearance(); applyLang();
+              renderSettingsControls(); renderPlanEditor(); renderForm(); renderDashboard();
+              toast(t('imported'));
+            } catch (err) { toast(t('importFail')); }
+          };
+          reader.readAsText(file);
+        });
+        $('resetBtn').addEventListener('click', function () {
+          if (!confirm(t('resetConfirm'))) return;
+          state = freshState(); saveState();
+          applyAppearance(); applyLang();
+          renderSettingsControls(); renderPlanEditor(); renderForm(); renderDashboard();
+          toast(t('resetDone'));
+        });
+
+        window.addEventListener('resize', function () { debounce('resize', renderCharts, 200); });
+        bindChartTooltips();
+      }
+
+      /* ================= التشغيل ================= */
+      state = loadState();
+      selectedDate = todayKey();
+      bindEvents();
+      applyAppearance();
+      applyLang();
+      renderSettingsControls();
+      renderPlanEditor();
+      renderForm();
+      renderDashboard();
+
+    })();
+  </script>
+</body>
+
+</html>
