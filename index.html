@@ -1241,6 +1241,23 @@
         }
 
         /* ================== 14. History ================== */
+        /* سجل مصغر لتبويب التسجيل اليومي */
+        .compact-history {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+
+        .compact-history::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .compact-history::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
         .history-week {
             margin-bottom: 16px;
         }
@@ -1401,18 +1418,41 @@
             margin-top: 6px;
         }
 
-        .subject-color-list { display: grid; gap: 7px; margin-top: 6px; }
+        .subject-color-list {
+            display: grid;
+            gap: 7px;
+            margin-top: 6px;
+        }
+
         .subject-color-row {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
         }
+
         .subject-color-name {
-            flex: 1; min-width: 0; font-size: .82rem; font-weight: 700;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            font-size: .82rem;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
+
         .subject-color-input {
-            width: 42px; height: 30px; padding: 2px; border: 1px solid var(--border);
-            border-radius: 8px; background: var(--card); cursor: pointer;
+            width: 42px;
+            height: 30px;
+            padding: 2px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            cursor: pointer;
         }
 
         .swatch {
@@ -1697,6 +1737,86 @@
         ::-webkit-scrollbar-thumb:hover {
             background: var(--muted);
         }
+
+                /* ================== 19. Welcome Message ================== */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .welcome-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .welcome-box {
+            background: var(--card);
+            color: var(--text);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 24px 32px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            max-width: 90%;
+            width: 420px;
+            transform: scale(0.7) translateY(30px);
+            transition: transform 0.5s var(--bounce);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-overlay.show .welcome-box {
+            transform: scale(1) translateY(0);
+        }
+
+        /* تأثير اللمعان المتحرك */
+        .welcome-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--primary-soft), transparent);
+            transform: skewX(-20deg);
+            animation: shimmerBox 2s infinite;
+        }
+
+        @keyframes shimmerBox {
+            100% {
+                left: 200%;
+            }
+        }
+
+        .welcome-icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 8px;
+            animation: floatIcon 2s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .welcome-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
     </style>
 </head>
 
@@ -1809,7 +1929,9 @@
 
             <div class="section">
                 <h2 data-i18n="histTitle" style="margin-bottom:10px">سجل الأيام</h2>
-                <div id="historyList"></div>
+                <div id="historyList" class="compact-history"></div>
+                <button class="ghost-btn" id="showAllHistoryBtn" style="width:100%; margin-top:12px; font-weight:bold;"
+                    data-i18n="showAllHistory">إظهار الكل 📋</button>
             </div>
         </div>
 
@@ -1892,87 +2014,91 @@
                 <h2 data-i18n="achievementsTitle" style="margin-bottom:12px">الإنجازات</h2>
                 <div class="achievements-grid" id="achievementsGrid"></div>
             </div>
-        </div>
 
-        <!-- ================= التبويب 4 ================= -->
-        <div id="tab-settings" class="tab-panel" hidden>
-            <div class="settings-grid">
-                <div class="section">
-                    <h2 data-i18n="appearanceTitle" style="margin-bottom:12px">المظهر</h2>
-                    <div class="field">
-                        <label data-i18n="themeLbl">وضع الإضاءة</label>
-                        <div class="filters" id="themeSelector">
-                            <button class="chip" type="button" data-val="light" data-i18n="themeLight">نهاري</button>
-                            <button class="chip" type="button" data-val="sepia" data-i18n="themeSepia">مريح</button>
-                            <button class="chip" type="button" data-val="dark" data-i18n="themeDark">ليلي</button>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label data-i18n="bgStyleLbl">الخلفية</label>
-                        <div class="filters" id="bgStyleSelector">
-                            <button class="chip" type="button" data-val="solid" data-i18n="bgSolid">سادة</button>
-                            <button class="chip" type="button" data-val="dots" data-i18n="bgDots">نقاط</button>
-                            <button class="chip" type="button" data-val="soft" data-i18n="bgSoft">تدرج</button>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label data-i18n="accentLbl">اللون الأساسي</label>
-                        <div class="color-swatches" id="accentSwatches"></div>
-                    </div>
-                    <div class="field">
-                        <label data-i18n="subjectColorsLbl">ألوان المواد</label>
-                        <div class="subject-color-list" id="subjectColorsEditor"></div>
-                    </div>
-                    <div class="field">
-                        <label data-i18n="fontSizeLbl">حجم الخط</label>
-                        <div class="filters" id="fontSizeSelector">
-                            <button class="chip" type="button" data-val="15" data-i18n="sizeSmall">صغير</button>
-                            <button class="chip" type="button" data-val="16" data-i18n="sizeMed">متوسط</button>
-                            <button class="chip" type="button" data-val="18" data-i18n="sizeLarge">كبير</button>
-                        </div>
+            <div class="section" id="statsHistorySection" style="margin-top:16px"></div>
+            <h2 data-i18n="fullHistTitle" style="margin-bottom:12px">السجل الكامل</h2>
+            <div id="fullHistoryList"></div>
+        </div>
+    </div>
+
+    <!-- ================= التبويب 4 ================= -->
+    <div id="tab-settings" class="tab-panel" hidden>
+        <div class="settings-grid">
+            <div class="section">
+                <h2 data-i18n="appearanceTitle" style="margin-bottom:12px">المظهر</h2>
+                <div class="field">
+                    <label data-i18n="themeLbl">وضع الإضاءة</label>
+                    <div class="filters" id="themeSelector">
+                        <button class="chip" type="button" data-val="light" data-i18n="themeLight">نهاري</button>
+                        <button class="chip" type="button" data-val="sepia" data-i18n="themeSepia">مريح</button>
+                        <button class="chip" type="button" data-val="dark" data-i18n="themeDark">ليلي</button>
                     </div>
                 </div>
-
-                <div class="section">
-                    <h2 data-i18n="settings" style="margin-bottom:12px">الامتحان والنسخ الاحتياطي</h2>
-                    <div class="field">
-                        <label for="examDateInput" data-i18n="examDate">تاريخ الامتحان</label>
-                        <input type="date" id="examDateInput">
+                <div class="field">
+                    <label data-i18n="bgStyleLbl">الخلفية</label>
+                    <div class="filters" id="bgStyleSelector">
+                        <button class="chip" type="button" data-val="solid" data-i18n="bgSolid">سادة</button>
+                        <button class="chip" type="button" data-val="dots" data-i18n="bgDots">نقاط</button>
+                        <button class="chip" type="button" data-val="soft" data-i18n="bgSoft">تدرج</button>
                     </div>
-                    <div class="field">
-                        <label data-i18n="weeklyGoalsEditLbl">الهدف الأسبوعي لكل مادة (ساعات)</label>
-                        <div id="goalsEditor"></div>
+                </div>
+                <div class="field">
+                    <label data-i18n="accentLbl">اللون الأساسي</label>
+                    <div class="color-swatches" id="accentSwatches"></div>
+                </div>
+                <div class="field">
+                    <label data-i18n="subjectColorsLbl">ألوان المواد</label>
+                    <div class="subject-color-list" id="subjectColorsEditor"></div>
+                </div>
+                <div class="field">
+                    <label data-i18n="fontSizeLbl">حجم الخط</label>
+                    <div class="filters" id="fontSizeSelector">
+                        <button class="chip" type="button" data-val="15" data-i18n="sizeSmall">صغير</button>
+                        <button class="chip" type="button" data-val="16" data-i18n="sizeMed">متوسط</button>
+                        <button class="chip" type="button" data-val="18" data-i18n="sizeLarge">كبير</button>
                     </div>
-                    <div class="row" style="margin-top:14px">
-                        <button class="ghost-btn" id="exportBtn" type="button" data-i18n="exportBtn">تصدير JSON</button>
-                        <button class="ghost-btn" id="exportCsvBtn" type="button" data-i18n="exportCsvBtn">تصدير
-                            CSV</button>
-                        <button class="ghost-btn" id="importBtn" type="button" data-i18n="importBtn">استيراد</button>
-                        <button class="ghost-btn danger" id="resetBtn" type="button" data-i18n="resetBtn">مسح
-                            الكل</button>
-                        <input type="file" id="importFile" accept="application/json,.json" hidden>
-                    </div>
-                    <p class="privacy" data-i18n="privacy">تطبيق يعمل محلياً + مكتبات CDN.</p>
                 </div>
             </div>
 
             <div class="section">
-                <div class="section-head">
-                    <div>
-                        <h2 data-i18n="planEditorTitle">تعديل الخطة</h2>
-                        <div class="sub" data-i18n="planEditorSub">اختر اليوم وعدّل الحصص</div>
-                    </div>
-                    <div class="row">
-                        <select id="editDaySelect"></select>
-                        <button class="ghost-btn" id="resetPlanBtn" type="button"
-                            data-i18n="resetPlanBtn">استعادة</button>
-                    </div>
+                <h2 data-i18n="settings" style="margin-bottom:12px">الامتحان والنسخ الاحتياطي</h2>
+                <div class="field">
+                    <label for="examDateInput" data-i18n="examDate">تاريخ الامتحان</label>
+                    <input type="date" id="examDateInput">
                 </div>
-                <div id="planEditorContainer"></div>
+                <div class="field">
+                    <label data-i18n="weeklyGoalsEditLbl">الهدف الأسبوعي لكل مادة (ساعات)</label>
+                    <div id="goalsEditor"></div>
+                </div>
+                <div class="row" style="margin-top:14px">
+                    <button class="ghost-btn" id="exportBtn" type="button" data-i18n="exportBtn">تصدير JSON</button>
+                    <button class="ghost-btn" id="exportCsvBtn" type="button" data-i18n="exportCsvBtn">تصدير
+                        CSV</button>
+                    <button class="ghost-btn" id="importBtn" type="button" data-i18n="importBtn">استيراد</button>
+                    <button class="ghost-btn danger" id="resetBtn" type="button" data-i18n="resetBtn">مسح
+                        الكل</button>
+                    <input type="file" id="importFile" accept="application/json,.json" hidden>
+                </div>
+                <p class="privacy" data-i18n="privacy">تطبيق يعمل محلياً + مكتبات CDN.</p>
             </div>
         </div>
 
-        <footer data-i18n="footer">لوحة تتبع المراجعة • مكتبات CDN + تأثيرات محفّزة</footer>
+        <div class="section">
+            <div class="section-head">
+                <div>
+                    <h2 data-i18n="planEditorTitle">تعديل الخطة</h2>
+                    <div class="sub" data-i18n="planEditorSub">اختر اليوم وعدّل الحصص</div>
+                </div>
+                <div class="row">
+                    <select id="editDaySelect"></select>
+                    <button class="ghost-btn" id="resetPlanBtn" type="button" data-i18n="resetPlanBtn">استعادة</button>
+                </div>
+            </div>
+            <div id="planEditorContainer"></div>
+        </div>
+    </div>
+
+    <footer data-i18n="footer">لوحة تتبع المراجعة • مكتبات CDN + تأثيرات محفّزة</footer>
     </div>
 
     <!-- Pomodoro -->
@@ -1988,7 +2114,13 @@
             <span data-i18n="pomodoroCountLbl">جلسات</span>: <b id="pomodoroCount">0</b>
         </div>
     </div>
-
+    <!-- رسالة الترحيب -->
+    <div id="welcomeOverlay" class="welcome-overlay">
+        <div class="welcome-box">
+            <span class="welcome-icon">✨</span>
+            <div class="welcome-text" id="welcomeText"></div>
+        </div>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="chart-tip" id="chartTip" hidden></div>
 
@@ -1999,7 +2131,7 @@
             /* ================== الترجمة ================== */
             var I18N = {
                 ar: {
-                    appTitle: 'لوحة تتبع المراجعة ⚡', tagline: 'تفاعلي • محفّز • يعمل دون إنترنت',
+                    appTitle: 'لوحة تتبع المراجعة ⚡ V6', tagline: 'تفاعلي • محفّز',
                     tabTrack: 'التسجيل اليومي', tabPlan: 'البرنامج الأسبوعي', tabStats: 'الإحصائيات', tabSettings: 'الإعدادات',
                     lblToday: 'مراجعة اليوم', lblWeek: 'هذا الأسبوع', lblFocus: 'متوسط التركيز', lblCompare: 'مقارنة بالأسبوع الماضي', lblStreak: 'السلسلة',
                     streakDays: 'أيام متتالية',
@@ -2037,7 +2169,17 @@
                     achH10: '10 ساعات', achH10D: 'إتمام 10 ساعات مراجعة', achH100: 'نادي المئة', achH100D: 'إتمام 100 ساعة مراجعة',
                     achFocus5: 'تركيز تام', achFocus5D: 'تحقيق تركيز 5/5', achBalanced: 'توازن مثالي', achBalancedD: 'بلوغ 80%+ في كل المواد',
                     achPomodoro: 'سيد الوقت', achPomodoroD: 'إتمام 5 جلسات بومودورو', achEarly: 'نشيط ومثابر', achEarlyD: 'إتمام 5 أيام مراجعة',
+                    // ===== ترجمات الإنجازات الجديدة =====
+                    achStreak14: 'بطل الأسبوعين', achStreak14D: '14 يوماً متتالياً',
+                    achStreak90: 'انضباط خرافي', achStreak90D: '90 يوماً متتالياً',
+                    achH500: 'نصف الألف', achH500D: 'إتمام 500 ساعة مراجعة',
+                    achH1000: 'نادي الألف', achH1000D: 'إتمام 1000 ساعة مراجعة',
+                    achBalanced100: 'التوازن المطلق', achBalanced100D: 'إتمام 100% من الهدف الأسبوعي لكل المواد',
+                    achLoyal100: 'الولاء المطلق', achLoyal100D: '100 يوم مراجعة إجمالاً',
+                    achFocus10: 'تركيز خارق', achFocus10D: 'بلوغ تركيز 5/5 عشر مرات',
+                    achPomodoro25: 'محترف بومودورو', achPomodoro25D: 'إتمام 25 جلسة بومودورو',
                     histTitle: 'سجل الأيام', noHistory: 'لا توجد أيام مسجلة بعد. ابدأ بتسجيل مراجعتك اليوم!', edit: 'تعديل', del: 'حذف',
+                    showAllHistory: 'إظهار الكل 📋', fullHistTitle: 'السجل الكامل',
                     histWeekHeader: 'أسبوع {start} — {end}', histMore: '... و {n} يوماً أقدم في السجل',
                     delDayConfirm: 'هل تريد حذف سجل يوم {d} نهائياً؟',
                     removeSubjectConfirm: 'هل تريد حذف مادة "{s}"؟',
@@ -2054,7 +2196,7 @@
                     exported: 'تم تصدير الملف بنجاح ✅', imported: 'تم استيراد البيانات بنجاح ✅', importFail: 'ملف غير صالح أو تالف ❌',
                     importConfirm: 'سيؤدي الاستيراد إلى استبدال بياناتك الحالية. هل تريد المتابعة؟', resetConfirm: 'هل أنت متأكد من مسح جميع البيانات نهائياً؟', resetDone: 'تم مسح جميع البيانات',
                     newSubjectPrompt: 'أدخل اسم المادة الجديدة:', cancel: 'إلغاء', confirm: 'تأكيد', ok: 'إضافة',
-                    privacy: 'تُحفظ بياناتك محلياً على جهازك بخصوصية تامة.', footer: '⚡ لوحة تتبع المراجعة — صُمّمت لمساعدتك على التفوق',
+                    privacy: 'تُحفظ بياناتك محلياً على جهازك بخصوصية تامة.', footer: ' V6   ⚡ لوحة تتبع المراجعة — صُمّمت لمساعدتك على التفوق',
                     pomodoroCountLbl: 'جلسات مكتملة', pomodoroWork: 'وقت التركيز (25د)', pomodoroBreak: 'وقت الاستراحة (5د)',
                     quickThemeTitle: 'تغيير وضع الإضاءة', pomodoroFabTitle: 'مؤقت بومودورو للتركيز',
                     dayWord: 'يوم', dayRateUnit: 'س/يوم', minPerDayUnit: 'دقيقة/يوم',
@@ -2073,7 +2215,7 @@
                     task_free: 'استراحة'
                 },
                 fr: {
-                    appTitle: 'Suivi de révision ⚡', tagline: 'Interactif • Motivant • Hors-ligne',
+                    appTitle: 'Suivi de révision ⚡ V6', tagline: 'Interactif • Motivant',
                     tabTrack: 'Saisie', tabPlan: 'Planning', tabStats: 'Statistiques', tabSettings: 'Réglages',
                     lblToday: 'Aujourd\u2019hui', lblWeek: 'Cette semaine', lblFocus: 'Concentration moy.', lblCompare: 'Vs sem. passée', lblStreak: 'Série',
                     streakDays: 'jours consécutifs',
@@ -2106,7 +2248,17 @@
                     achH10: '10 heures', achH10D: '10 heures cumulées', achH100: 'Club des 100', achH100D: '100 heures cumulées', achFocus5: 'Focus parfait',
                     achFocus5D: 'Concentration 5/5', achBalanced: 'Équilibré', achBalancedD: '80%+ sur toutes les matières', achPomodoro: 'Maître du temps',
                     achPomodoroD: '5 sessions Pomodoro', achEarly: 'Régulier', achEarlyD: '5 jours de révision',
+                    // ===== ترجمات الإنجازات الجديدة =====
+                    achStreak14: 'Champion 2 sem.', achStreak14D: 'Série de 14 jours',
+                    achStreak90: 'Discipline mythique', achStreak90D: 'Série de 90 jours',
+                    achH500: 'Demi-millier', achH500D: '500 heures cumulées',
+                    achH1000: 'Club du millier', achH1000D: '1000 heures cumulées',
+                    achBalanced100: 'Équilibre absolu', achBalanced100D: '100% des objectifs hebdo. par matière',
+                    achLoyal100: 'Loyauté absolue', achLoyal100D: '100 jours de révision au total',
+                    achFocus10: 'Focus surhumain', achFocus10D: '10 fois concentration 5/5',
+                    achPomodoro25: 'Pro Pomodoro', achPomodoro25D: '25 sessions Pomodoro',
                     histTitle: 'Historique', noHistory: 'Aucun jour enregistré.', edit: 'Modifier', del: 'Supprimer',
+                    showAllHistory: 'Voir tout 📋', fullHistTitle: 'Historique complet',
                     histWeekHeader: 'Semaine du {start} au {end}', histMore: '... et {n} jours plus anciens',
                     delDayConfirm: 'Supprimer définitivement le {d} ?',
                     removeSubjectConfirm: 'Supprimer la matière « {s} » ?',
@@ -2122,7 +2274,7 @@
                     exportBtn: 'Exporter JSON', exportCsvBtn: 'Exporter CSV', importBtn: 'Importer', resetBtn: 'Tout effacer',
                     exported: 'Fichier exporté ✅', imported: 'Données importées ✅', importFail: 'Fichier invalide ❌', importConfirm: 'Remplacer les données actuelles ?',
                     resetConfirm: 'Effacer toutes les données ?', resetDone: 'Données effacées', newSubjectPrompt: 'Nom de la matière :',
-                    cancel: 'Annuler', confirm: 'Confirmer', ok: 'Ajouter', privacy: 'Données stockées localement sur votre appareil.', footer: '⚡ Suivi de révision',
+                    cancel: 'Annuler', confirm: 'Confirmer', ok: 'Ajouter', privacy: 'Données stockées localement sur votre appareil.', footer: ' V6   ⚡ Suivi de révision',
                     pomodoroCountLbl: 'Sessions', pomodoroWork: 'Concentration (25m)', pomodoroBreak: 'Pause (5m)',
                     quickThemeTitle: 'Changer le thème', pomodoroFabTitle: 'Minuteur Pomodoro',
                     dayWord: 'jours', dayRateUnit: 'h/jour', minPerDayUnit: 'min/jour',
@@ -2164,14 +2316,22 @@
             var ACHIEVEMENTS = [
                 { id: 'first', icon: '🌱', titleK: 'achFirst', descK: 'achFirstD' },
                 { id: 'streak3', icon: '🔥', titleK: 'achStreak3', descK: 'achStreak3D' },
+                { id: 'early', icon: '🌅', titleK: 'achEarly', descK: 'achEarlyD' },
                 { id: 'streak7', icon: '⚡', titleK: 'achStreak7', descK: 'achStreak7D' },
+                { id: 'streak14', icon: '🌟', titleK: 'achStreak14', descK: 'achStreak14D' },
                 { id: 'streak30', icon: '👑', titleK: 'achStreak30', descK: 'achStreak30D' },
+                { id: 'streak90', icon: '💎', titleK: 'achStreak90', descK: 'achStreak90D' },
+                { id: 'loyal100', icon: '⭐', titleK: 'achLoyal100', descK: 'achLoyal100D' },
                 { id: 'h10', icon: '📚', titleK: 'achH10', descK: 'achH10D' },
                 { id: 'h100', icon: '🏆', titleK: 'achH100', descK: 'achH100D' },
-                { id: 'focus5', icon: '🎯', titleK: 'achFocus5', descK: 'achFocus5D' },
+                { id: 'h500', icon: '🥇', titleK: 'achH500', descK: 'achH500D' },
+                { id: 'h1000', icon: '💯', titleK: 'achH1000', descK: 'achH1000D' },
                 { id: 'balanced', icon: '⚖️', titleK: 'achBalanced', descK: 'achBalancedD' },
+                { id: 'balanced100', icon: '🎖️', titleK: 'achBalanced100', descK: 'achBalanced100D' },
                 { id: 'pomodoro', icon: '⏱', titleK: 'achPomodoro', descK: 'achPomodoroD' },
-                { id: 'early', icon: '🌅', titleK: 'achEarly', descK: 'achEarlyD' }
+                { id: 'pomodoro25', icon: '🍅', titleK: 'achPomodoro25', descK: 'achPomodoro25D' },
+                { id: 'focus5', icon: '🎯', titleK: 'achFocus5', descK: 'achFocus5D' },
+                { id: 'focus10', icon: '🧘', titleK: 'achFocus10', descK: 'achFocus10D' }
             ];
 
             function defaultWeeklyPlan() {
@@ -2561,7 +2721,28 @@
                         return state.subjects.every(function (s) { var g = Number(state.goals[s.id]) || 6; return totals[s.id] / 60 >= g * .8; });
                     })(),
                     pomodoro: (state.pomodoroCount || 0) >= 5,
-                    early: totalDays >= 5
+                    early: totalDays >= 5,
+
+                    // ===== شروط الإنجازات الجديدة =====
+                    streak14: streak >= 14,
+                    streak90: streak >= 90,
+                    h500: totalH >= 500,
+                    h1000: totalH >= 1000,
+                    loyal100: totalDays >= 100,
+                    focus10: activeDays.filter(function (k) { return state.days[k].focus === 5; }).length >= 10,
+                    pomodoro25: (state.pomodoroCount || 0) >= 25,
+                    balanced100: (function () {
+                        var wk = currentWeekDates(), totals = {};
+                        state.subjects.forEach(function (s) { totals[s.id] = 0; });
+                        wk.forEach(function (k) {
+                            var d = getDay(k);
+                            if (d && d.m) for (var id in d.m) if (totals[id] !== undefined) totals[id] += d.m[id];
+                        });
+                        return state.subjects.every(function (s) {
+                            var g = Number(state.goals[s.id]) || 6;
+                            return totals[s.id] / 60 >= g; // 100% بدل 80%
+                        });
+                    })()
                 };
                 var newOnes = [];
                 ACHIEVEMENTS.forEach(function (a) {
@@ -3145,81 +3326,106 @@
                 $('statStreakLbl').textContent = t('streakDays');
             }
 
-            function renderHistory() {
-                var list = $('historyList'); list.textContent = '';
-                var allKeys = Object.keys(state.days).sort().reverse();
-                if (!allKeys.length) { list.appendChild(el('div', 'empty', t('noHistory'))); return; }
-                var weeks = {}, weekOrder = [];
-                allKeys.forEach(function (k) {
-                    var ws = getWeekStart(k);
-                    if (!weeks[ws]) { weeks[ws] = []; weekOrder.push(ws); }
-                    weeks[ws].push(k);
+            function buildHistoryItem(k) {
+                var d = state.days[k];
+                var item = el('div', 'history-item');
+                var dateBox = el('div', 'history-date');
+                var dayName = parseKey(k).toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'ar-MA-u-nu-latn', { weekday: 'short' });
+                dateBox.appendChild(el('div', 'day-name', dayName));
+                dateBox.appendChild(el('div', 'day-num', fmtShort(k)));
+                item.appendChild(dateBox);
+
+                var content = el('div', 'history-content');
+                var stats = el('div', 'history-stats');
+                stats.appendChild(el('span', 'h-total', fmtDur(dayMin(d))));
+                if (d.focus) stats.appendChild(el('span', 'badge-focus', '🎯 ' + d.focus + '/5'));
+                if (d.energy) stats.appendChild(el('span', 'badge-energy', '⚡ ' + d.energy + '/5'));
+                content.appendChild(stats);
+
+                var subjects = el('div', 'history-subjects');
+                Object.keys(d.m).forEach(function (id) {
+                    if (d.m[id] > 0) {
+                        var chip = el('span', 'subj-chip', subjName(id) + ' ' + fmtDur(d.m[id]));
+                        chip.style.borderColor = subjColor(id);
+                        chip.style.color = subjColor(id);
+                        chip.style.background = subjColor(id) + '18';
+                        subjects.appendChild(chip);
+                    }
                 });
-                weekOrder.sort().reverse();
-                var MAX_WEEKS = 6;
-                var shownWeeks = weekOrder.slice(0, MAX_WEEKS);
-                var hiddenDays = weekOrder.slice(MAX_WEEKS).reduce(function (a, ws) { return a + weeks[ws].length; }, 0);
-                shownWeeks.forEach(function (ws) {
-                    var keys = weeks[ws];
-                    var weekTotal = keys.reduce(function (a, k) { return a + dayMin(state.days[k]); }, 0);
-                    var weekEnd = addDays(ws, 6);
-                    var weekBlock = el('div', 'history-week');
-                    var hdr = el('div', 'history-week-header');
-                    hdr.appendChild(el('span', 'hw-range', t('histWeekHeader', { start: fmtShort(ws), end: fmtShort(weekEnd) })));
-                    hdr.appendChild(el('span', 'hw-total', fmtDur(weekTotal)));
-                    weekBlock.appendChild(hdr);
-                    keys.forEach(function (k) {
-                        var d = state.days[k];
-                        var item = el('div', 'history-item');
-                        var dateBlock = el('div', 'history-date');
-                        var dt = parseKey(k);
-                        var dayName = '';
-                        try { dayName = dt.toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'ar-MA-u-nu-latn', { weekday: 'short' }); } catch (e) { }
-                        dateBlock.appendChild(el('div', 'day-name', dayName));
-                        dateBlock.appendChild(el('div', 'day-num', fmtShort(k)));
-                        item.appendChild(dateBlock);
-                        var content = el('div', 'history-content');
-                        var stats = el('div', 'history-stats');
-                        stats.appendChild(el('span', 'h-total', fmtDur(dayMin(d))));
-                        if (d.focus) stats.appendChild(el('span', 'badge-focus', '🎯 ' + d.focus + '/5'));
-                        if (d.energy) stats.appendChild(el('span', 'badge-energy', '⚡ ' + d.energy + '/5'));
-                        content.appendChild(stats);
-                        var subjWrap = el('div', 'history-subjects');
-                        var subjIds = Object.keys(d.m || {}).filter(function (id) { return d.m[id] > 0; });
-                        subjIds.sort(function (a, b) { return d.m[b] - d.m[a]; });
-                        subjIds.forEach(function (id) {
-                            var color = subjColor(id);
-                            var chip = el('span', 'subj-chip');
-                            chip.style.background = color + '20'; chip.style.color = color; chip.style.borderColor = color + '40';
-                            chip.textContent = subjName(id) + ' ' + fmtDur(d.m[id]);
-                            subjWrap.appendChild(chip);
-                        });
-                        if (subjWrap.children.length) content.appendChild(subjWrap);
-                        if (d.note) content.appendChild(el('div', 'history-note', '📝 ' + d.note));
-                        item.appendChild(content);
-                        var act = el('div', 'history-actions');
-                        var eb = el('button', 'icon-btn', '✏️'); eb.type = 'button'; eb.title = t('edit');
-                        eb.addEventListener('click', function () {
-                            selectedDate = k; renderForm();
-                            document.querySelector('[data-tab="tab-track"]').click();
-                            setTimeout(function () { $('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
-                        });
-                        var db = el('button', 'icon-btn danger', '🗑️'); db.type = 'button'; db.title = t('del');
-                        db.addEventListener('click', function () {
-                            showDialog({ title: t('delDayConfirm', { d: fmtLong(k) }) }).then(function (ok) {
-                                if (!ok) return;
-                                delete state.days[k]; saveState();
-                                if (k === selectedDate) renderForm();
-                                renderDashboard();
-                            });
-                        });
-                        act.appendChild(eb); act.appendChild(db);
-                        item.appendChild(act);
-                        weekBlock.appendChild(item);
+                if (subjects.children.length) content.appendChild(subjects);
+                if (d.note) content.appendChild(el('div', 'history-note', '“' + d.note + '”'));
+                item.appendChild(content);
+
+                var actions = el('div', 'history-actions');
+                var editBtn = el('button', 'icon-btn', '✏️'); editBtn.title = t('edit');
+                editBtn.addEventListener('click', function () { selectedDate = k; renderForm(); switchTab('tab-track'); window.scrollTo({ top: $('formSection').offsetTop - 20, behavior: 'smooth' }); });
+                var delBtn = el('button', 'icon-btn danger', '🗑'); delBtn.title = t('del');
+                delBtn.addEventListener('click', function () {
+                    showDialog({ title: t('delDayConfirm', { d: fmtLong(k) }) }).then(function (ok) {
+                        if (ok) { delete state.days[k]; saveState(); renderDashboard(); renderRecentHistory(); renderFullHistory(); toast('تم الحذف'); }
                     });
-                    list.appendChild(weekBlock);
                 });
-                if (hiddenDays > 0) list.appendChild(el('div', 'history-more', t('histMore', { n: hiddenDays })));
+                actions.appendChild(editBtn); actions.appendChild(delBtn);
+                item.appendChild(actions);
+                return item;
+            }
+
+            function renderRecentHistory() {
+                var list = $('historyList');
+                if (!list) return;
+                list.textContent = '';
+                var wk = currentWeekDates();
+                var keys = wk.filter(function (k) { return state.days[k]; }).sort().reverse();
+
+                if (!keys.length) {
+                    list.appendChild(el('div', 'empty', t('noHistory')));
+                    $('showAllHistoryBtn').style.display = 'none';
+                    return;
+                }
+                $('showAllHistoryBtn').style.display = 'block';
+                keys.forEach(function (k) {
+                    list.appendChild(buildHistoryItem(k));
+                });
+            }
+
+            function renderFullHistory() {
+                var list = $('fullHistoryList');
+                if (!list) return;
+                list.textContent = '';
+                var keys = Object.keys(state.days).sort().reverse();
+
+                if (!keys.length) {
+                    list.appendChild(el('div', 'empty', t('noHistory')));
+                    return;
+                }
+
+                var wkMap = {};
+                keys.forEach(function (k) { var w = getWeekStart(k); (wkMap[w] = wkMap[w] || []).push(k); });
+                var weeks = Object.keys(wkMap).sort().reverse();
+
+                weeks.forEach(function (wkStart) {
+                    var wkDates = wkMap[wkStart];
+                    var wkDiv = el('div', 'history-week');
+                    var header = el('div', 'history-week-header');
+                    var start = wkDates[wkDates.length - 1];
+                    var end = wkDates[0];
+                    header.appendChild(el('span', 'hw-range', t('histWeekHeader', { start: fmtShort(start), end: fmtShort(end) })));
+
+                    var wkTotal = wkDates.reduce(function (a, k) { return a + dayMin(state.days[k]); }, 0);
+                    header.appendChild(el('span', 'hw-total', fmtDur(wkTotal)));
+                    wkDiv.appendChild(header);
+
+                    wkDates.forEach(function (k) {
+                        wkDiv.appendChild(buildHistoryItem(k));
+                    });
+                    list.appendChild(wkDiv);
+                });
+            }
+
+            // دالة موحدة تستدعي السجلين
+            function renderHistory() {
+                renderRecentHistory();
+                renderFullHistory();
             }
 
             function renderSettingsControls() {
@@ -3306,7 +3512,7 @@
                 var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'study-tracker-' + todayKey() + '.csv';
+                a.download = 'Suivi_de_révision-tracker-' + todayKey() + '.csv';
                 document.body.appendChild(a); a.click(); a.remove();
                 toast(t('exported'));
             }
@@ -3455,7 +3661,7 @@
                     var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
                     var a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
-                    a.download = 'study-tracker-' + todayKey() + '.json';
+                    a.download = 'Suivi_de_révision-tracker-' + todayKey() + '.json';
                     document.body.appendChild(a); a.click(); a.remove();
                     toast(t('exported'));
                 });
@@ -3535,9 +3741,74 @@
             // تحديث الجزيئات عند تغيير المظهر
             var origApply = applyAppearance;
             applyAppearance = function () { origApply(); initParticles(); };
+            // === تفعيل زر إظهار الكل للسجل ===
+            var showAllBtn = $('showAllHistoryBtn');
+            if (showAllBtn) {
+                showAllBtn.addEventListener('click', function () {
+                    // 1. الانتقال لتبويب الإحصائيات (عبر الضغط عليه برمجياً لضمان الأمان)
+                    var statsTabBtn = document.querySelector('.nav-tab[data-tab="tab-stats"]');
+                    if (statsTabBtn) statsTabBtn.click();
 
+                    // 2. التمرير إلى قسم السجل الكامل بسلاسة
+                    setTimeout(function () {
+                        var sec = $('statsHistorySection');
+                        if (sec) {
+                            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }, 200);
+                });
+            }
+
+                        /* ================== رسائل الترحيب العشوائية (منتصف الشاشة) ================== */
+            function showWelcomeMessage() {
+                var msgsAr = [
+                    "أهلاً بعودتك! 🌟 جاهز لتحطيم أهداف اليوم؟",
+                    "خطوة بخطوة، تصل للقمة! 🚀 استمر في التقدم.",
+                    "النجاح يبدأ بعادة صغيرة. ما رأيك بجلسة تركيز الآن؟ 🧠",
+                    "لا تنسَ أخذ قسط من الراحة بين الحين والآخر! ☕",
+                    "كل دقيقة مراجعة تقربك من حلمك. 💪 ابدأ الآن!",
+                    "رائع! حضورك اليوم يعني الكثير. ⚡",
+                    "تذكر هدفك الكبير، وواصل المسير! 🎯",
+                    "التركيز هو مفتاح التفوق. هل نبدأ جلسة بومودورو؟ ⏱",
+                    "أفضل وقت للبدء هو الآن. يومك سعيد! 🌅",
+                    "أنت تفعل شيئاً عظيماً لنفسك. واصل! 🏆"
+                ];
+                var msgsFr = [
+                    "Bon retour ! 🌟 Prêt à pulvériser les objectifs du jour ?",
+                    "Petit à petit, on atteint le sommet ! 🚀 Continue comme ça.",
+                    "Le succès commence par une petite habitude. Une session de focus ? 🧠",
+                    "N'oublie pas de faire une pause ! ☕",
+                    "Chaque minute de révision te rapproche de ton rêve. 💪 Commence maintenant !",
+                    "Génial ! Ta présence aujourd'hui compte beaucoup. ⚡",
+                    "Garde ton grand objectif en tête et continue d'avancer ! 🎯",
+                    "La concentration est la clé du succès. On lance un Pomodoro ? ⏱",
+                    "Le meilleur moment pour commencer, c'est maintenant ! 🌅",
+                    "Tu fais quelque chose de formidable pour toi-même. Continue ! 🏆"
+                ];
+
+                var msgs = (state && state.lang === 'fr') ? msgsFr : msgsAr;
+                var randomMsg = msgs[Math.floor(Math.random() * msgs.length)];
+
+                var overlay = document.getElementById('welcomeOverlay');
+                var textEl = document.getElementById('welcomeText');
+
+                if (!overlay || !textEl) return;
+
+                // وضع النص وإظهار الرسالة
+                textEl.textContent = randomMsg;
+                overlay.classList.add('show');
+
+                // إخفاء الرسالة بعد 1.5 ثانية بالضبط
+                setTimeout(function () {
+                    overlay.classList.remove('show');
+                }, 3000);
+            }
+
+            // استدعاء دالة الترحيب بعد تحميل الصفحة (تأخير بسيط لضمان الاستقرار)
+            setTimeout(showWelcomeMessage, 500);
         })();
     </script>
+
 </body>
 
 </html>
